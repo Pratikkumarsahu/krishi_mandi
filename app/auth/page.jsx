@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import {
+  AlertCircle,
   ArrowRight,
   CheckCircle2,
   Leaf,
+  Loader2,
   Lock,
   Mail,
   ShieldCheck,
@@ -18,17 +21,122 @@ import { SurfaceReveal } from "@/components/ui/motion-primitives";
 import { HarvestIllustration } from "@/components/cards/HarvestIllustration";
 
 export default function AuthPage() {
-  const [mode, setMode] = useState("login");
-  const [statusMessage, setStatusMessage] = useState("");
+  const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
 
-  const handleSubmit = (event) => {
+  const [mode, setMode] = useState("login");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [infoMessage, setInfoMessage] = useState("");
+
+  // Login form fields
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+
+  // Signup form fields
+  const [signupName, setSignupName] = useState("");
+  const [signupEmail, setSignupEmail] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+  const [signupConfirm, setSignupConfirm] = useState("");
+
+  const switchMode = (nextMode) => {
+    setMode(nextMode);
+    setErrorMessage("");
+    setInfoMessage("");
+  };
+
+  // Handle Login submission via POST /api/auth/login
+  const handleLoginSubmit = async (event) => {
     event.preventDefault();
-    setStatusMessage(
-      mode === "login"
-        ? "Demo preview: signed in as Ramesh Patidar. Head to Dashboard to view live mandi rates."
-        : "Demo preview: Kisan account created! Head to Dashboard to configure your farm."
-    );
+    setErrorMessage("");
+    setInfoMessage("");
+
+    if (!loginEmail.trim() || !loginPassword) {
+      setErrorMessage("Please enter both your email and password.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: loginEmail.trim(),
+          password: loginPassword,
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        setErrorMessage(data?.error || "Unable to log in. Please check your details.");
+        return;
+      }
+
+      // Notify Navbar and navigate to the protected dashboard
+      window.dispatchEvent(new Event("krishi-auth-changed"));
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      setErrorMessage("Network error while logging in. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Handle Sign up submission via POST /api/auth/signup
+  const handleSignupSubmit = async (event) => {
+    event.preventDefault();
+    setErrorMessage("");
+    setInfoMessage("");
+
+    if (!signupName.trim()) {
+      setErrorMessage("Please enter your full name.");
+      return;
+    }
+
+    if (!signupEmail.trim()) {
+      setErrorMessage("Please enter a valid email address.");
+      return;
+    }
+
+    if (signupPassword.length < 6) {
+      setErrorMessage("Password must be at least 6 characters long.");
+      return;
+    }
+
+    if (signupPassword !== signupConfirm) {
+      setErrorMessage("Passwords do not match. Please re-enter them.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: signupName.trim(),
+          email: signupEmail.trim(),
+          password: signupPassword,
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        setErrorMessage(data?.error || "Unable to create account. Please try again.");
+        return;
+      }
+
+      // Notify Navbar and navigate to the protected dashboard
+      window.dispatchEvent(new Event("krishi-auth-changed"));
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      setErrorMessage("Network error while creating your account. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -105,10 +213,7 @@ export default function AuthPage() {
               type="button"
               role="tab"
               aria-selected={mode === "login"}
-              onClick={() => {
-                setMode("login");
-                setStatusMessage("");
-              }}
+              onClick={() => switchMode("login")}
               className={`px-gutter-lg py-2 rounded-full font-label text-label-lg transition-colors duration-state-change ${
                 mode === "login"
                   ? "bg-forest-green text-on-forest-green"
@@ -121,10 +226,7 @@ export default function AuthPage() {
               type="button"
               role="tab"
               aria-selected={mode === "signup"}
-              onClick={() => {
-                setMode("signup");
-                setStatusMessage("");
-              }}
+              onClick={() => switchMode("signup")}
               className={`px-gutter-lg py-2 rounded-full font-label text-label-lg transition-colors duration-state-change ${
                 mode === "signup"
                   ? "bg-forest-green text-on-forest-green"
@@ -136,7 +238,7 @@ export default function AuthPage() {
           </div>
 
           {mode === "login" ? (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
+            <form onSubmit={handleLoginSubmit} className="flex flex-col gap-gutter-md" noValidate>
               <div>
                 <h2 className="font-headline text-headline-md text-forest-green">Welcome back</h2>
                 <p className="font-body text-body-md text-light-on-surface-variant mt-1">
@@ -151,6 +253,10 @@ export default function AuthPage() {
                 icon={Mail}
                 placeholder="ramesh.patidar@kisan.in"
                 autoComplete="email"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                disabled={isSubmitting}
+                required
               />
 
               <InputField
@@ -160,20 +266,52 @@ export default function AuthPage() {
                 icon={Lock}
                 placeholder="Enter your password"
                 autoComplete="current-password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                disabled={isSubmitting}
+                required
                 labelAction={
-                  <Link href="#forgot" className="font-label text-label-sm text-light-secondary hover:underline">
+                  <Link
+                    href="#forgot"
+                    className="font-label text-label-sm text-light-secondary hover:underline"
+                  >
                     Forgot password?
                   </Link>
                 }
               />
 
-              <Button type="submit" variant="harvest" size="pill" className="mt-gutter-xs">
-                <span>Login to Krishi Mandi</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              {errorMessage && (
+                <div
+                  role="alert"
+                  className="rounded-xl bg-light-error-container text-light-on-error-container px-gutter-md py-3 font-body text-body-md flex items-center gap-gutter-sm"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
+              <Button
+                type="submit"
+                variant="harvest"
+                size="pill"
+                className="mt-gutter-xs"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Signing in...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Login to Krishi Mandi</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </>
+                )}
               </Button>
             </form>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
+            <form onSubmit={handleSignupSubmit} className="flex flex-col gap-gutter-md" noValidate>
               <div>
                 <h2 className="font-headline text-headline-md text-forest-green">
                   Create your account
@@ -190,6 +328,10 @@ export default function AuthPage() {
                   label="Full name"
                   placeholder="e.g. Rajesh Patel"
                   autoComplete="name"
+                  value={signupName}
+                  onChange={(e) => setSignupName(e.target.value)}
+                  disabled={isSubmitting}
+                  required
                 />
 
                 <InputField
@@ -199,6 +341,10 @@ export default function AuthPage() {
                   icon={Mail}
                   placeholder="you@kisan.in"
                   autoComplete="email"
+                  value={signupEmail}
+                  onChange={(e) => setSignupEmail(e.target.value)}
+                  disabled={isSubmitting}
+                  required
                 />
               </div>
 
@@ -208,8 +354,12 @@ export default function AuthPage() {
                   type="password"
                   label="Password"
                   icon={Lock}
-                  placeholder="Create password"
+                  placeholder="Min. 6 characters"
                   autoComplete="new-password"
+                  value={signupPassword}
+                  onChange={(e) => setSignupPassword(e.target.value)}
+                  disabled={isSubmitting}
+                  required
                 />
 
                 <InputField
@@ -219,25 +369,51 @@ export default function AuthPage() {
                   icon={Lock}
                   placeholder="Repeat password"
                   autoComplete="new-password"
+                  value={signupConfirm}
+                  onChange={(e) => setSignupConfirm(e.target.value)}
+                  disabled={isSubmitting}
+                  required
                 />
               </div>
 
-              <Button type="submit" variant="harvest" size="pill" className="mt-gutter-xs">
-                <span>Create Account</span>
-                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+              {errorMessage && (
+                <div
+                  role="alert"
+                  className="rounded-xl bg-light-error-container text-light-on-error-container px-gutter-md py-3 font-body text-body-md flex items-center gap-gutter-sm"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
+              <Button
+                type="submit"
+                variant="harvest"
+                size="pill"
+                className="mt-gutter-xs"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Creating account...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Create Account</span>
+                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                  </>
+                )}
               </Button>
             </form>
           )}
 
-          {statusMessage && (
+          {infoMessage && (
             <div
               role="status"
-              className="rounded-xl bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-3 font-body text-body-md flex items-center justify-between gap-gutter-sm"
+              className="rounded-xl bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-3 font-body text-body-md"
             >
-              <span>{statusMessage}</span>
-              <Link href="/dashboard" className="font-label text-label-sm underline shrink-0">
-                Open Dashboard
-              </Link>
+              {infoMessage}
             </div>
           )}
 
@@ -256,7 +432,7 @@ export default function AuthPage() {
             size="pill"
             className="w-full"
             onClick={() =>
-              setStatusMessage("Google Sign-In will connect once OAuth credentials are configured.")
+              setInfoMessage("Google Sign-In is not configured yet—please sign in with email.")
             }
           >
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">

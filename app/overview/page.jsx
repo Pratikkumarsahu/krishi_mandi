@@ -6,9 +6,10 @@ import { ArrowRight, Search, Sparkles, Zap } from "lucide-react";
 import { Badge, LiveDotBadge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { SurfaceReveal } from "@/components/ui/motion-primitives";
-import { TiltCard } from "@/components/ui/tilt-card";
+import { NumberTicker } from "@/components/ui/number-ticker";
+import { StaggerGrid, StaggerItem, SurfaceReveal } from "@/components/ui/motion-primitives";
 import { HarvestIllustration } from "@/components/cards/HarvestIllustration";
+import { PriceCard } from "@/components/cards/PriceCard";
 
 const CROP_CARDS = [
   {
@@ -17,7 +18,7 @@ const CROP_CARDS = [
     mandi: "Sehore Mandi • 18 km",
     delta: "+4.2%",
     positive: true,
-    price: "₹2,640 / qtl",
+    price: 2640,
     sub: "Modal: ₹2,510 • Max: ₹2,780",
   },
   {
@@ -26,7 +27,7 @@ const CROP_CARDS = [
     mandi: "Lasalgaon • 24 km",
     delta: "+6.8%",
     positive: true,
-    price: "₹3,120 / qtl",
+    price: 3120,
     sub: "Modal: ₹2,950 • Max: ₹3,300",
   },
   {
@@ -35,7 +36,7 @@ const CROP_CARDS = [
     mandi: "Indore Mandi • 12 km",
     delta: "-0.9%",
     positive: false,
-    price: "₹4,780 / qtl",
+    price: 4780,
     sub: "Modal: ₹4,650 • Max: ₹4,920",
   },
   {
@@ -44,7 +45,7 @@ const CROP_CARDS = [
     mandi: "Azadpur • 14 km",
     delta: "+3.1%",
     positive: true,
-    price: "₹2,190 / qtl",
+    price: 2190,
     sub: "Modal: ₹2,040 • Max: ₹2,350",
   },
 ];
@@ -138,7 +139,9 @@ export default function OverviewPage() {
             {/* Hero Highlight Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-sm max-w-xl">
               <div className="glass-panel rounded-xl p-gutter-md">
-                <p className="font-mono text-mono-lg text-harvest-gold tabular-nums">₹2,640</p>
+                <p className="font-mono text-mono-lg text-harvest-gold">
+                  <NumberTicker value={2640} prefix="₹" />
+                </p>
                 <p className="font-label text-label-sm text-dark-on-surface-variant">
                   Top Wheat / qtl
                 </p>
@@ -150,7 +153,9 @@ export default function OverviewPage() {
                 </p>
               </div>
               <div className="glass-panel rounded-xl p-gutter-md">
-                <p className="font-mono text-mono-lg text-on-forest-green tabular-nums">12 km</p>
+                <p className="font-mono text-mono-lg text-on-forest-green">
+                  <NumberTicker value={12} suffix=" km" />
+                </p>
                 <p className="font-label text-label-sm text-dark-on-surface-variant">
                   Nearest Mandi
                 </p>
@@ -158,7 +163,7 @@ export default function OverviewPage() {
             </div>
           </SurfaceReveal>
 
-          {/* Hero Right: 3D Harvest Visual + Floating Glassmorphic AI Card */}
+          {/* Hero Right: Visual + Floating Glassmorphic AI Card */}
           <SurfaceReveal delay={0.08} className="lg:col-span-5 relative flex flex-col items-center">
             <div className="relative w-full rounded-2xl overflow-hidden border border-harvest-gold/25 shadow-2xl bg-dark-surface-container-low">
               <HarvestIllustration variant="sun" className="h-72 md:h-80" />
@@ -180,10 +185,9 @@ export default function OverviewPage() {
         </div>
       </section>
 
-      {/* Warm Cream Content Section: Bento Grid Overview */}
+      {/* Warm Cream Content Section */}
       <section className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin py-gutter-xl md:py-section flex flex-col gap-gutter-xl">
-        {/* Section Header + Crop Filter Pills */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+        <SurfaceReveal className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs">
             <span className="font-label text-label-sm text-light-secondary uppercase">
               Today&apos;s Live Mandi Board
@@ -214,37 +218,28 @@ export default function OverviewPage() {
               );
             })}
           </div>
-        </div>
+        </SurfaceReveal>
 
-        {/* Bento Grid: Live Crop Price Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+        {/* Bento Grid: 4 Live Crop Price Cards with 3D Tilt + NumberTicker */}
+        <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
           {visibleCrops.map((card) => (
-            <TiltCard key={card.key} className="flex">
-              <Card variant="interactive" className="w-full justify-between">
-                <header className="flex items-start justify-between gap-gutter-sm">
-                  <div>
-                    <h3 className="font-title text-title-md text-forest-green">{card.title}</h3>
-                    <p className="font-body text-body-md text-light-on-surface-variant">
-                      {card.mandi}
-                    </p>
-                  </div>
-                  <Badge variant={card.positive ? "positive" : "negative"}>{card.delta}</Badge>
-                </header>
-                <div>
-                  <p className="font-mono text-mono-lg text-forest-green tabular-nums">
-                    {card.price}
-                  </p>
-                  <p className="font-body text-body-md text-light-on-surface-variant mt-gutter-xs">
-                    {card.sub}
-                  </p>
-                </div>
-              </Card>
-            </TiltCard>
+            <StaggerItem key={card.key} className="flex">
+              <PriceCard
+                title={card.title}
+                subtitle={card.mandi}
+                price={card.price}
+                priceSuffix=" / qtl"
+                delta={card.delta}
+                positive={card.positive}
+                note={card.sub}
+                className="w-full"
+              />
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGrid>
 
-        {/* Bento Row 2: Price Trends Card (7 cols) + AI Crop & Selling Insights Card (5 cols) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        {/* Bento Row 2 */}
+        <SurfaceReveal className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
           <Card variant="elevated" className="lg:col-span-7 justify-between gap-gutter-lg">
             <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
               <div>
@@ -328,18 +323,15 @@ export default function OverviewPage() {
               <span className="font-label text-label-sm text-dark-on-surface-variant">
                 Updated with weather &amp; arrivals
               </span>
-              <Link
-                href="/insights"
-                className={buttonVariants({ variant: "harvest", size: "pill" })}
-              >
+              <Link href="/insights" className={buttonVariants({ variant: "harvest", size: "pill" })}>
                 <span>Get Custom Advice</span>
               </Link>
             </footer>
           </Card>
-        </div>
+        </SurfaceReveal>
 
-        {/* Bento Row 3: Nearby Mandis */}
-        <div className="flex flex-col gap-gutter-md">
+        {/* Bento Row 3 */}
+        <SurfaceReveal className="flex flex-col gap-gutter-md">
           <div className="flex items-center justify-between">
             <h3 className="font-headline text-headline-md text-forest-green">
               Nearby Mandis Open Today
@@ -349,22 +341,24 @@ export default function OverviewPage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
             {NEARBY_MANDIS.map((mandi) => (
-              <Link key={mandi.name} href="/trends" className="flex">
-                <Card variant="interactive" className="w-full justify-between gap-gutter-sm">
-                  <header className="flex items-center justify-between">
-                    <h4 className="font-title text-title-lg text-forest-green">{mandi.name}</h4>
-                    <ArrowRight className="w-5 h-5 text-forest-green shrink-0" aria-hidden="true" />
-                  </header>
-                  <p className="font-body text-body-md text-light-on-surface-variant">
-                    {mandi.desc}
-                  </p>
-                </Card>
-              </Link>
+              <StaggerItem key={mandi.name} className="flex">
+                <Link href="/trends" className="flex w-full">
+                  <Card variant="interactive" className="w-full justify-between gap-gutter-sm">
+                    <header className="flex items-center justify-between">
+                      <h4 className="font-title text-title-lg text-forest-green">{mandi.name}</h4>
+                      <ArrowRight className="w-5 h-5 text-forest-green shrink-0" aria-hidden="true" />
+                    </header>
+                    <p className="font-body text-body-md text-light-on-surface-variant">
+                      {mandi.desc}
+                    </p>
+                  </Card>
+                </Link>
+              </StaggerItem>
             ))}
-          </div>
-        </div>
+          </StaggerGrid>
+        </SurfaceReveal>
       </section>
     </div>
   );

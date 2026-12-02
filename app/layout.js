@@ -1,6 +1,7 @@
 import { DM_Sans, Fraunces, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@/components/ui/motion-primitives";
+import { FarmProvider } from "@/components/providers/FarmContext";
 import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
 
@@ -36,11 +37,13 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col bg-warm-cream text-on-warm-cream font-body">
         <MotionProvider>
-          <Navbar />
-          <main id="top" className="flex-1">
-            {children}
-          </main>
-          <Footer />
+          <FarmProvider>
+            <Navbar />
+            <main id="top" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+          </FarmProvider>
         </MotionProvider>
       </body>
     </html>

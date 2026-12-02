@@ -1,165 +1,354 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { BookmarkCheck, BookmarkPlus, Brain, ChevronDown, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AlertCircle,
+  ArrowRight,
+  BookmarkCheck,
+  BookmarkPlus,
+  Brain,
+  ChevronDown,
+  Loader2,
+  Sparkles,
+  Sprout,
+} from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { StaggerGrid, StaggerItem, SurfaceReveal } from "@/components/ui/motion-primitives";
-import { TiltCard } from "@/components/ui/tilt-card";
+import { CropCard } from "@/components/cards/CropCard";
+import { AiSourceBadge, DataSourceBadge } from "@/components/cards/DataSourceBadge";
+import { getCropEmoji, useFarm } from "@/components/providers/FarmContext";
 
-const HEATMAP_WEEKS = [
-  {
-    week: "Week 1 (Dec 1–7)",
-    note: "High arrivals • Hold",
-    price: "₹2,540",
-    style: "bg-dark-surface-container-low border border-dark-outline-variant/60 text-on-forest-green",
-    noteStyle: "text-dark-on-surface-variant",
-    priceStyle: "text-dark-on-surface-variant",
-  },
-  {
-    week: "Week 2 (Dec 8–14)",
-    note: "Best Window • Sell 70%",
-    price: "₹2,710",
-    style: "bg-harvest-gold text-on-harvest-gold shadow-md",
-    noteStyle: "text-on-harvest-gold",
-    priceStyle: "text-on-harvest-gold",
-  },
-  {
-    week: "Week 3 (Dec 15–21)",
-    note: "Good • Steady demand",
-    price: "₹2,665",
-    style: "bg-dark-secondary-container border border-leaf-green/50 text-dark-on-secondary-container",
-    noteStyle: "text-dark-on-secondary-container",
-    priceStyle: "text-dark-on-secondary-container",
-  },
-  {
-    week: "Week 4 (Dec 22–31)",
-    note: "Year-end slowdown",
-    price: "₹2,590",
-    style: "bg-dark-surface-container-low border border-dark-outline-variant/60 text-on-forest-green",
-    noteStyle: "text-dark-on-surface-variant",
-    priceStyle: "text-dark-on-surface-variant",
-  },
-];
-
-const RECOMMENDED_CROPS = [
-  {
-    emoji: "🌾",
-    iconBox: "bg-light-primary-container text-light-on-primary-container",
-    name: "Wheat (HD-2967)",
-    duration: "Duration: 120 days",
-    score: 94,
-    ringColor: "#3FA34D",
-    dashOffset: 8.3,
-    profit: "₹48,500",
-    reason:
-      "Alluvial soil and cool December nights match HD-2967; strong miller demand keeps bids above MSP.",
-  },
-  {
-    emoji: "🌼",
-    iconBox: "bg-light-tertiary-container text-light-on-tertiary-container",
-    name: "Mustard (RH-749)",
-    duration: "Duration: 105 days",
-    score: 88,
-    ringColor: "#F2B33D",
-    dashOffset: 16.6,
-    profit: "₹42,200",
-    reason:
-      "Low irrigation need and rising oilseed mill prices in Haryana give steady margins with lower input cost.",
-  },
-  {
-    emoji: "🥔",
-    iconBox: "bg-soft-clay-tint text-on-soft-clay",
-    name: "Potato (Kufri)",
-    duration: "Duration: 95 days",
-    score: 82,
-    ringColor: "#D98A6C",
-    dashOffset: 24.9,
-    profit: "₹39,800",
-    reason:
-      "Fast 95-day harvest fits before spring heat; cold-storage capacity nearby reduces price dip risk.",
-  },
-];
-
-const WHY_POINTS = [
-  {
-    title: "1. Mandi Arrival Dip",
-    desc: "Daily wheat arrivals in Karnal & Kurukshetra dropped 11% this week, tightening buyer supply.",
-  },
-  {
-    title: "2. Weather Window",
-    desc: "Dry 28°C days through Dec 14 keep grain moisture below 12%, avoiding quality deductions.",
-  },
-  {
-    title: "3. Soil & Acreage Fit",
-    desc: "Your 8.5-acre Alluvial plot yields best net return with Rabi Wheat followed by short-duration Mustard.",
-  },
-];
+function formatSignedPercent(val) {
+  const num = Number(val || 0);
+  return `${num > 0 ? "+" : ""}${num.toFixed(1)}%`;
+}
 
 export default function InsightsPage() {
+  const { farm, setFarm, hasSavedFarm, setHasSavedFarm } = useFarm();
+  const prefersReducedMotion = useReducedMotion();
+
+  const [needsFarmSetup, setNeedsFarmSetup] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const [sellingData, setSellingData] = useState(null);
+  const [cropsData, setCropsData] = useState(null);
+
   const [saved, setSaved] = useState(false);
+  const [isSavingReport, setIsSavingReport] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
   const [whyOpen, setWhyOpen] = useState(false);
+
+  // Fetch crop recommendations and selling-window forecast for the active farm
+  const loadInsights = useCallback(async (targetFarm) => {
+    setErrorMessage("");
+    setSaved(false);
+    setSaveMessage("");
+
+    try {
+      const [cropsRes, sellingRes] = await Promise.all([
+        fetch("/api/insights/crops", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            state: targetFarm.state,
+            district: targetFarm.district,
+            soilType: targetFarm.soilType,
+            season: targetFarm.season,
+            landAcres: Number(targetFarm.landAcres) || 1,
+          }),
+        }),
+        fetch("/api/insights/selling", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            crop: targetFarm.crop,
+            state: targetFarm.state,
+            district: targetFarm.district,
+          }),
+        }),
+      ]);
+
+      const cropsJson = await cropsRes.json();
+      const sellingJson = await sellingRes.json();
+
+      if (!cropsRes.ok || !sellingRes.ok) {
+        setErrorMessage(
+          cropsJson?.error || sellingJson?.error || "Unable to load AI insights right now."
+        );
+        return;
+      }
+
+      setCropsData(cropsJson);
+      setSellingData(sellingJson);
+    } catch {
+      setErrorMessage("Network error while loading insights. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  // Resolve farm details from FarmContext or MongoDB saved searches on mount
+  useEffect(() => {
+    let active = true;
+
+    async function resolveAndFetch() {
+      if (hasSavedFarm) {
+        await loadInsights(farm);
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/searches", { cache: "no-store" });
+        if (!active) return;
+
+        if (res.ok) {
+          const data = await res.json();
+          const latest = Array.isArray(data?.searches) ? data.searches[0] : null;
+          if (latest) {
+            const restoredFarm = {
+              state: latest.state,
+              district: latest.district,
+              crop: latest.crop,
+              soilType: latest.soilType,
+              season: latest.season,
+              landAcres: String(latest.landAcres),
+            };
+            setFarm(restoredFarm);
+            setHasSavedFarm(true);
+            await loadInsights(restoredFarm);
+            return;
+          }
+        }
+
+        // No saved farm details exist yet
+        setNeedsFarmSetup(true);
+        setIsLoading(false);
+      } catch {
+        if (active) {
+          setNeedsFarmSetup(true);
+          setIsLoading(false);
+        }
+      }
+    }
+
+    resolveAndFetch();
+    return () => {
+      active = false;
+    };
+  }, [hasSavedFarm, farm, setFarm, setHasSavedFarm, loadInsights]);
+
+  // Save current insights report with the user's farm search in MongoDB
+  const handleSaveReport = async () => {
+    if (isSavingReport) return;
+    setIsSavingReport(true);
+    setSaveMessage("");
+
+    try {
+      const res = await fetch("/api/searches", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          state: farm.state,
+          district: farm.district,
+          crop: farm.crop,
+          soilType: farm.soilType,
+          season: farm.season,
+          landAcres: Number(farm.landAcres) || 1,
+          insights: {
+            savedAt: new Date().toISOString(),
+            selling: sellingData
+              ? {
+                  recommendation: sellingData.recommendation,
+                  bestMonths: sellingData.bestMonths,
+                  trend: sellingData.trend,
+                  day7Price: sellingData.forecast?.day7Price,
+                  day30Price: sellingData.forecast?.day30Price,
+                  explanation: sellingData.explanation,
+                }
+              : null,
+            recommendedCrops: Array.isArray(cropsData?.crops)
+              ? cropsData.crops.map((c) => ({
+                  crop: c.crop,
+                  suitabilityScore: c.suitabilityScore,
+                  profitPerAcre: c.profitPerAcre,
+                  totalProfit: c.totalProfit,
+                }))
+              : [],
+          },
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        setSaveMessage(err?.error || "Could not save report.");
+        return;
+      }
+
+      setSaved(true);
+      setSaveMessage("Report saved to your farm history.");
+    } catch {
+      setSaveMessage("Network error while saving report.");
+    } finally {
+      setIsSavingReport(false);
+    }
+  };
+
+  // Friendly empty prompt if the farmer has not configured farm details on Dashboard yet
+  if (!isLoading && needsFarmSetup) {
+    return (
+      <section className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin py-gutter-xl md:py-section flex justify-center">
+        <Card variant="elevated" className="max-w-lg w-full text-center items-center py-gutter-xl">
+          <span className="w-14 h-14 rounded-2xl bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+            <Sprout className="w-7 h-7" aria-hidden="true" />
+          </span>
+          <h1 className="font-headline text-headline-lg text-forest-green">
+            Add your farm details first
+          </h1>
+          <p className="font-body text-body-md text-light-on-surface-variant max-w-md">
+            Enter your state, district, crop, soil type, and land area on the Dashboard to unlock
+            personalized selling windows and AI crop profit estimates.
+          </p>
+          <Link href="/dashboard" className={buttonVariants({ variant: "harvest", size: "pill" })}>
+            <span>Go to Dashboard</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </Card>
+      </section>
+    );
+  }
+
+  const monthlyList = Array.isArray(sellingData?.monthlyAverages)
+    ? sellingData.monthlyAverages
+    : [];
+  const recommendedCrops = Array.isArray(cropsData?.crops) ? cropsData.crops : [];
+  const whyReasons = Array.isArray(sellingData?.whyReasons) ? sellingData.whyReasons : [];
 
   return (
     <div className="flex flex-col">
-      {/* Top: "Best time to sell" Hero Card with Calendar Heatmap */}
+      {/* Top Hero Card with Monthly Selling Heatmap */}
       <section className="bg-forest-green text-on-forest-green border-b border-dark-outline-variant/60 grain-overlay relative overflow-hidden">
         <div className="gold-glow absolute -top-20 right-0 w-96 h-96 pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center relative z-10">
           <SurfaceReveal className="lg:col-span-6 flex flex-col gap-gutter-md">
-            <div className="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full glass-panel">
-              <Sparkles className="w-4 h-4 text-harvest-gold" aria-hidden="true" />
-              <span className="font-label text-label-sm text-harvest-gold">
-                Krishi AI • Karnal, Haryana
-              </span>
+            <div className="flex flex-wrap items-center gap-gutter-sm">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-panel">
+                <Sparkles className="w-4 h-4 text-harvest-gold" aria-hidden="true" />
+                <span className="font-label text-label-sm text-harvest-gold">
+                  {getCropEmoji(farm.crop)} {farm.crop} • {farm.district}, {farm.state}
+                </span>
+              </div>
+              {!isLoading && sellingData && (
+                <>
+                  <AiSourceBadge aiGenerated={sellingData.aiGenerated} dark />
+                  {sellingData.source && <DataSourceBadge source={sellingData.source} dark />}
+                </>
+              )}
             </div>
 
-            <h1 className="font-headline text-display-md-mobile md:text-display-md text-on-forest-green text-balance">
-              Best time to sell: <span className="text-harvest-gold">Dec 8 – Dec 14</span>
-            </h1>
+            {isLoading ? (
+              <div className="flex flex-col gap-gutter-md">
+                <div className="h-12 w-3/4 rounded-xl bg-forest-surface-glass animate-pulse" />
+                <div className="h-20 w-full rounded-xl bg-forest-surface-glass animate-pulse" />
+                <div className="h-11 w-40 rounded-full bg-forest-surface-glass animate-pulse" />
+              </div>
+            ) : errorMessage ? (
+              <div className="glass-panel rounded-xl p-gutter-md flex items-center justify-between gap-gutter-md">
+                <div className="flex items-center gap-gutter-sm text-dark-error">
+                  <AlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <p className="font-body text-body-md">{errorMessage}</p>
+                </div>
+                <Button
+                  type="button"
+                  variant="harvest"
+                  size="sm"
+                  onClick={() => {
+                    setIsLoading(true);
+                    loadInsights(farm);
+                  }}
+                >
+                  Retry
+                </Button>
+              </div>
+            ) : sellingData?.found ? (
+              <>
+                <h1 className="font-headline text-display-md-mobile md:text-display-md text-on-forest-green text-balance">
+                  Best time to sell:{" "}
+                  <span className="text-harvest-gold">{sellingData.recommendation}</span>
+                </h1>
 
-            <p className="font-body text-body-lg text-dark-on-surface-variant text-pretty max-w-prose">
-              Sell 70% of your Wheat lot during Week 2 when regional millers bid ₹140–₹180 above
-              MSP before winter fog slows mandi arrivals.
-            </p>
+                <p className="font-body text-body-lg text-dark-on-surface-variant text-pretty max-w-prose">
+                  {sellingData.explanation}
+                </p>
 
-            <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
-              <Button
-                type="button"
-                variant="harvest"
-                size="pill"
-                onClick={() => setSaved((prev) => !prev)}
-              >
-                {saved ? (
-                  <BookmarkCheck className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <BookmarkPlus className="w-4 h-4" aria-hidden="true" />
+                <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+                  <Button
+                    type="button"
+                    variant="harvest"
+                    size="pill"
+                    onClick={handleSaveReport}
+                    disabled={isSavingReport || saved}
+                  >
+                    {isSavingReport ? (
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    ) : saved ? (
+                      <BookmarkCheck className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <BookmarkPlus className="w-4 h-4" aria-hidden="true" />
+                    )}
+                    <span>
+                      {isSavingReport ? "Saving..." : saved ? "Report Saved" : "Save report"}
+                    </span>
+                  </Button>
+
+                  <span className="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">
+                    Trend: {sellingData.trend} • 7d:{" "}
+                    {formatSignedPercent(sellingData.forecast?.expectedChange7d)} • 30d:{" "}
+                    {formatSignedPercent(sellingData.forecast?.expectedChange30d)}
+                  </span>
+                </div>
+
+                {saveMessage && (
+                  <p className="font-label text-label-sm text-dark-secondary">{saveMessage}</p>
                 )}
-                <span>{saved ? "Report Saved" : "Save report"}</span>
-              </Button>
-              <span className="font-label text-label-sm text-dark-on-surface-variant">
-                Confidence: 92% • Updated today
-              </span>
-            </div>
+
+                <p className="font-label text-label-sm text-dark-on-surface-variant/80">
+                  Estimates are based on past prices and are not guaranteed.
+                </p>
+              </>
+            ) : (
+              <>
+                <h1 className="font-headline text-display-md-mobile md:text-display-md text-on-forest-green">
+                  Selling Insights
+                </h1>
+                <p className="font-body text-body-lg text-dark-on-surface-variant">
+                  No price history found for {farm.crop} in {farm.district}, {farm.state}. Try
+                  another crop or state on the Dashboard.
+                </p>
+              </>
+            )}
           </SurfaceReveal>
 
+          {/* Right: 6-Month Calendar Heatmap */}
           <SurfaceReveal delay={0.08} className="lg:col-span-6">
             <div className="glass-panel rounded-2xl p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
               <header className="flex items-center justify-between gap-gutter-sm flex-wrap">
                 <div>
                   <h2 className="font-headline text-headline-md text-on-forest-green">
-                    December Selling Heatmap
+                    Seasonal Selling Heatmap
                   </h2>
                   <p className="font-label text-label-sm text-dark-on-surface-variant">
-                    Weekly price strength forecast
+                    Average modal price by month
                   </p>
                 </div>
                 <div className="flex items-center gap-gutter-sm font-label text-label-sm">
                   <span className="inline-flex items-center gap-1 text-dark-on-surface-variant">
                     <span className="w-2.5 h-2.5 rounded-sm bg-forest-surface-glass border border-dark-outline-variant inline-block" />
-                    Wait
+                    Hold
                   </span>
                   <span className="inline-flex items-center gap-1 text-dark-secondary">
                     <span className="w-2.5 h-2.5 rounded-sm bg-leaf-green inline-block" />
@@ -172,111 +361,133 @@ export default function InsightsPage() {
                 </div>
               </header>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
-                {HEATMAP_WEEKS.map((w) => (
-                  <div
-                    key={w.week}
-                    className={`rounded-xl p-gutter-md flex items-center justify-between ${w.style}`}
-                  >
-                    <div>
-                      <p className="font-title text-title-md">{w.week}</p>
-                      <p className={`font-label text-label-sm ${w.noteStyle}`}>{w.note}</p>
-                    </div>
-                    <span className={`font-mono text-mono-md tabular-nums ${w.priceStyle}`}>
-                      {w.price}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              {isLoading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <div
+                      key={i}
+                      className="h-16 rounded-xl bg-dark-surface-container-low animate-pulse"
+                    />
+                  ))}
+                </div>
+              ) : monthlyList.length === 0 ? (
+                <div className="p-gutter-lg rounded-xl bg-dark-surface-container-low text-center">
+                  <p className="font-body text-body-md text-dark-on-surface-variant">
+                    No monthly price data available for this selection.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                  {monthlyList.map((m) => {
+                    const cardStyle = m.isBest
+                      ? "bg-harvest-gold text-on-harvest-gold shadow-md"
+                      : m.isGood
+                        ? "bg-dark-secondary-container border border-leaf-green/50 text-dark-on-secondary-container"
+                        : "bg-dark-surface-container-low border border-dark-outline-variant/60 text-on-forest-green";
+                    const subStyle = m.isBest
+                      ? "text-on-harvest-gold"
+                      : m.isGood
+                        ? "text-dark-on-secondary-container"
+                        : "text-dark-on-surface-variant";
+                    const priceStyle = m.isBest
+                      ? "text-on-harvest-gold"
+                      : m.isGood
+                        ? "text-dark-on-secondary-container"
+                        : "text-dark-on-surface-variant";
+
+                    const tag = m.isBest
+                      ? "Peak Month"
+                      : m.isGood
+                        ? "Strong Rate"
+                        : m.isCurrent
+                          ? "Current Month"
+                          : `Rank #${m.rank}`;
+
+                    return (
+                      <div
+                        key={m.key}
+                        className={`rounded-xl p-gutter-md flex items-center justify-between gap-gutter-sm ${cardStyle}`}
+                      >
+                        <div>
+                          <p className="font-title text-title-md">
+                            {m.monthFull} {m.isCurrent ? "• Now" : ""}
+                          </p>
+                          <p className={`font-label text-label-sm ${subStyle}`}>{tag}</p>
+                        </div>
+                        <span className={`font-mono text-mono-md tabular-nums ${priceStyle}`}>
+                          ₹{Number(m.avgModalPrice).toLocaleString("en-IN")}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </SurfaceReveal>
         </div>
       </section>
 
-      {/* Recommended Crops (3 Cards) + Expandable "Why this advice?" */}
+      {/* Recommended Crops + Expandable "Why this advice?" */}
       <section className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin py-gutter-xl md:py-section flex flex-col gap-gutter-xl">
-        <SurfaceReveal className="flex flex-col gap-gutter-xs max-w-xl">
-          <span className="font-label text-label-sm text-light-secondary uppercase">
-            Next Season Planning
-          </span>
-          <h2 className="font-headline text-display-md-mobile md:text-display-md text-forest-green">
-            Recommended crops
-          </h2>
+        <SurfaceReveal className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+          <div className="flex flex-col gap-gutter-xs max-w-xl">
+            <span className="font-label text-label-sm text-light-secondary uppercase">
+              Next Season Planning • {farm.soilType} Soil • {farm.season}
+            </span>
+            <h2 className="font-headline text-display-md-mobile md:text-display-md text-forest-green">
+              Recommended crops
+            </h2>
+            {cropsData?.note && (
+              <p className="font-body text-body-md text-light-tertiary">{cropsData.note}</p>
+            )}
+          </div>
+
+          {!isLoading && cropsData && (
+            <AiSourceBadge aiGenerated={cropsData.aiGenerated} />
+          )}
         </SurfaceReveal>
 
-        <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-          {RECOMMENDED_CROPS.map((crop) => (
-            <StaggerItem key={crop.name} className="flex">
-              <TiltCard className="w-full flex">
-                <Card variant="interactive" className="w-full justify-between">
-                  <header className="flex items-center justify-between gap-gutter-sm">
-                    <div className="flex items-center gap-gutter-sm">
-                      <span
-                        className={`w-11 h-11 rounded-xl flex items-center justify-center text-headline-md shrink-0 ${crop.iconBox}`}
-                        aria-hidden="true"
-                      >
-                        {crop.emoji}
-                      </span>
-                      <div>
-                        <h3 className="font-title text-title-lg text-forest-green">{crop.name}</h3>
-                        <p className="font-label text-label-sm text-light-on-surface-variant">
-                          {crop.duration}
-                        </p>
-                      </div>
-                    </div>
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="h-64 rounded-2xl bg-light-surface-container animate-pulse border border-light-outline-variant/40"
+              />
+            ))}
+          </div>
+        ) : recommendedCrops.length === 0 ? (
+          <Card variant="elevated" className="text-center py-gutter-xl">
+            <p className="font-body text-body-md text-light-on-surface-variant">
+              Unable to load crop recommendations for this farm setup.
+            </p>
+          </Card>
+        ) : (
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            {recommendedCrops.map((crop, idx) => (
+              <StaggerItem key={crop.crop} className="flex">
+                <CropCard
+                  index={idx}
+                  emoji={crop.emoji}
+                  name={crop.crop}
+                  durationDays={crop.durationDays}
+                  score={crop.suitabilityScore}
+                  profitPerAcre={crop.profitPerAcre}
+                  totalProfit={crop.totalProfit}
+                  landAcres={farm.landAcres}
+                  reason={crop.reason}
+                />
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        )}
 
-                    {/* Suitability Score Ring */}
-                    <div
-                      className="relative w-14 h-14 flex items-center justify-center shrink-0"
-                      aria-label={`${crop.score}% suitability`}
-                    >
-                      <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
-                        <circle
-                          cx="28"
-                          cy="28"
-                          r="22"
-                          fill="none"
-                          stroke="#E7E2D6"
-                          strokeWidth="5"
-                        />
-                        <circle
-                          cx="28"
-                          cy="28"
-                          r="22"
-                          fill="none"
-                          stroke={crop.ringColor}
-                          strokeWidth="5"
-                          strokeDasharray="138.2"
-                          strokeDashoffset={crop.dashOffset}
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                      <span className="absolute font-mono text-label-sm text-forest-green tabular-nums">
-                        {crop.score}%
-                      </span>
-                    </div>
-                  </header>
-
-                  <div className="bg-light-surface-container-low rounded-xl p-gutter-md flex items-center justify-between">
-                    <span className="font-label text-label-sm text-light-on-surface-variant">
-                      Expected profit / acre
-                    </span>
-                    <span className="font-mono text-mono-md text-forest-green tabular-nums">
-                      {crop.profit}
-                    </span>
-                  </div>
-
-                  <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-                    {crop.reason}
-                  </p>
-                </Card>
-              </TiltCard>
-            </StaggerItem>
-          ))}
-        </StaggerGrid>
+        <p className="font-label text-label-sm text-light-on-surface-variant">
+          Estimates are based on past prices and are not guaranteed.
+        </p>
 
         {/* Expandable "Why this advice?" Section */}
-        <div className="rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant/40 cream-shadow overflow-hidden">
+        <SurfaceReveal className="rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant/40 cream-shadow overflow-hidden">
           <button
             type="button"
             aria-expanded={whyOpen}
@@ -293,7 +504,7 @@ export default function InsightsPage() {
                   Why this advice?
                 </h3>
                 <p className="font-body text-body-md text-light-on-surface-variant">
-                  See the mandi arrivals, weather, and soil data behind this recommendation
+                  See the price trend, seasonal rank, and soil fit behind this recommendation
                 </p>
               </div>
             </div>
@@ -309,26 +520,32 @@ export default function InsightsPage() {
             {whyOpen && (
               <motion.div
                 id="why-panel"
-                initial={{ height: 0, opacity: 0 }}
+                initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
+                exit={prefersReducedMotion ? undefined : { height: 0, opacity: 0 }}
+                transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
                 className="overflow-hidden"
               >
                 <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-light-outline-variant/40 grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-                  {WHY_POINTS.map((point) => (
-                    <div key={point.title} className="p-gutter-md rounded-xl bg-light-surface-container-low">
-                      <p className="font-title text-title-md text-forest-green">{point.title}</p>
-                      <p className="font-body text-body-md text-light-on-surface-variant mt-1">
-                        {point.desc}
-                      </p>
-                    </div>
-                  ))}
+                  {whyReasons.length > 0 ? (
+                    whyReasons.map((point) => (
+                      <div key={point.title} className="p-gutter-md rounded-xl bg-light-surface-container-low">
+                        <p className="font-title text-title-md text-forest-green">{point.title}</p>
+                        <p className="font-body text-body-md text-light-on-surface-variant mt-1">
+                          {point.desc}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="font-body text-body-md text-light-on-surface-variant md:col-span-3">
+                      Select a crop on the Dashboard to inspect detailed trend and seasonal factors.
+                    </p>
+                  )}
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </SurfaceReveal>
       </section>
     </div>
   );

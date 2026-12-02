@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 380" fill="none" role="img" aria-label="Golden wheat stalks with a floating harvest gold rupee coin">
+  <defs>
+    <radialGradient id="warmGlow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#F2B33D" stop-opacity="0.34" />
+      <stop offset="55%" stop-color="#3FA34D" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#0F2E1D" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="coinGrad" x1="290" y1="130" x2="380" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE29A" />
+      <stop offset="50%" stop-color="#F2B33D" />
+      <stop offset="100%" stop-color="#C98718" />
+    </linearGradient>
+  </defs>
+
+  <circle cx="240" cy="186" r="165" fill="url(#warmGlow)" />
+
+  <!-- Ground soft shadow -->
+  <ellipse cx="215" cy="316" rx="105" ry="14" fill="#081A10" fill-opacity="0.5" />
+
+  <!-- Bundle of curved green/gold wheat stems -->
+  <path d="M185 304 Q172 215 142 126" stroke="#3FA34D" stroke-width="5" stroke-linecap="round" />
+  <path d="M190 304 Q182 210 168 106" stroke="#78DC7E" stroke-width="5" stroke-linecap="round" />
+  <path d="M195 304 Q195 205 196 92" stroke="#A6B846" stroke-width="5.5" stroke-linecap="round" />
+  <path d="M200 304 Q212 208 226 108" stroke="#C9A83A" stroke-width="5" stroke-linecap="round" />
+  <path d="M204 304 Q226 218 252 132" stroke="#3FA34D" stroke-width="4.5" stroke-linecap="round" />
+
+  <!-- Tie band -->
+  <rect x="174" y="252" width="44" height="10" rx="5" fill="#D98A6C" />
+
+  <!-- Golden wheat grain heads -->
+  <g fill="#F2B33D" stroke="#FFEED9" stroke-width="0.8">
+    <ellipse cx="142" cy="118" rx="9" ry="18" transform="rotate(-16 142 118)" />
+    <ellipse cx="168" cy="96" rx="10" ry="22" transform="rotate(-8 168 96)" />
+    <ellipse cx="196" cy="82" rx="11" ry="25" />
+    <ellipse cx="226" cy="98" rx="10" ry="22" transform="rotate(10 226 98)" />
+    <ellipse cx="252" cy="124" rx="9" ry="18" transform="rotate(18 252 124)" />
+  </g>
+
+  <!-- Floating Gold Rupee Coin -->
+  <circle cx="332" cy="178" r="46" fill="url(#coinGrad)" stroke="#FFE29A" stroke-width="4" />
+  <circle cx="332" cy="178" r="37" stroke="#7E5700" stroke-opacity="0.35" stroke-width="1.5" />
+  <text x="332" y="195" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="700" font-size="44" fill="#281900">₹</text>
+
+  <!-- Drifting golden grain particles -->
+  <circle cx="110" cy="160" r="4" fill="#FFD66E" />
+  <circle cx="282" cy="94" r="3.5" fill="#F2B33D" />
+  <circle cx="388" cy="120" r="4" fill="#FFD66E" />
+  <circle cx="290" cy="250" r="3.5" fill="#F2B33D" />
+  <circle cx="128" cy="240" r="3" fill="#FFD66E" />
+</svg>

@@ -1,26 +1,167 @@
 [
   {
-    "crop": "Wheat (Sharbati)",
-    "soils": ["Alluvial", "Loamy", "Black"],
+    "crop": "Wheat",
+    "emoji": "🌾",
+    "suitableSoils": ["Alluvial", "Clay", "Black"],
     "seasons": ["Rabi"],
     "durationDays": 135,
     "costPerAcre": 18500,
-    "yieldPerAcre": 20
+    "yieldPerAcre": 20,
+    "fallbackPricePerQuintal": 2480,
+    "tip": "Sow in November and apply crown-root irrigation 21 days after sowing."
+  },
+  {
+    "crop": "Rice",
+    "emoji": "🍚",
+    "suitableSoils": ["Clay", "Alluvial"],
+    "seasons": ["Kharif"],
+    "durationDays": 130,
+    "costPerAcre": 24000,
+    "yieldPerAcre": 24,
+    "fallbackPricePerQuintal": 4150,
+    "tip": "Maintain shallow 3–5 cm standing water during vegetative tillering."
+  },
+  {
+    "crop": "Cotton",
+    "emoji": "☁️",
+    "suitableSoils": ["Black", "Alluvial", "Red"],
+    "seasons": ["Kharif"],
+    "durationDays": 165,
+    "costPerAcre": 28000,
+    "yieldPerAcre": 10,
+    "fallbackPricePerQuintal": 7150,
+    "tip": "Ensure good field drainage and pick bolls when fully dry in sunshine."
   },
   {
     "crop": "Mustard",
-    "soils": ["Loamy", "Sandy Loam", "Alluvial"],
+    "emoji": "🌼",
+    "suitableSoils": ["Alluvial", "Sandy", "Red"],
     "seasons": ["Rabi"],
     "durationDays": 115,
-    "costPerAcre": 14000,
-    "yieldPerAcre": 9
+    "costPerAcre": 13500,
+    "yieldPerAcre": 9,
+    "fallbackPricePerQuintal": 5680,
+    "tip": "Irrigate once at flowering and again at pod filling for higher oil content."
   },
   {
-    "crop": "Onion (Red)",
-    "soils": ["Loamy", "Black", "Red"],
+    "crop": "Maize",
+    "emoji": "🌽",
+    "suitableSoils": ["Alluvial", "Red", "Black", "Sandy"],
+    "seasons": ["Kharif", "Rabi", "Zaid"],
+    "durationDays": 105,
+    "costPerAcre": 16500,
+    "yieldPerAcre": 22,
+    "fallbackPricePerQuintal": 2225,
+    "tip": "Avoid waterlogging at seedling stage and keep rows weed-free for 40 days."
+  },
+  {
+    "crop": "Sugarcane",
+    "emoji": "🎋",
+    "suitableSoils": ["Alluvial", "Black", "Clay"],
+    "seasons": ["Kharif", "Rabi"],
+    "durationDays": 330,
+    "costPerAcre": 48000,
+    "yieldPerAcre": 330,
+    "fallbackPricePerQuintal": 340,
+    "tip": "Use earthing-up at 120 days to prevent lodging and improve cane weight."
+  },
+  {
+    "crop": "Potato",
+    "emoji": "🥔",
+    "suitableSoils": ["Alluvial", "Sandy", "Red"],
+    "seasons": ["Rabi"],
+    "durationDays": 95,
+    "costPerAcre": 36000,
+    "yieldPerAcre": 90,
+    "fallbackPricePerQuintal": 1320,
+    "tip": "Hilling soil around stems twice protects tubers from sun greening."
+  },
+  {
+    "crop": "Onion",
+    "emoji": "🧅",
+    "suitableSoils": ["Black", "Alluvial", "Red"],
     "seasons": ["Rabi", "Kharif"],
     "durationDays": 120,
     "costPerAcre": 32000,
-    "yieldPerAcre": 85
+    "yieldPerAcre": 85,
+    "fallbackPricePerQuintal": 1950,
+    "tip": "Stop irrigation 12 days before harvest and cure bulbs in shade before bagging."
+  },
+  {
+    "crop": "Tomato",
+    "emoji": "🍅",
+    "suitableSoils": ["Red", "Black", "Alluvial", "Sandy"],
+    "seasons": ["Rabi", "Kharif", "Zaid"],
+    "durationDays": 110,
+    "costPerAcre": 34000,
+    "yieldPerAcre": 110,
+    "fallbackPricePerQuintal": 1650,
+    "tip": "Stake plants early and mulch beds to retain moisture and prevent fruit rot."
+  },
+  {
+    "crop": "Soybean",
+    "emoji": "🌱",
+    "suitableSoils": ["Black", "Alluvial", "Clay"],
+    "seasons": ["Kharif"],
+    "durationDays": 100,
+    "costPerAcre": 15000,
+    "yieldPerAcre": 9,
+    "fallbackPricePerQuintal": 4850,
+    "tip": "Treat seeds with Rhizobium culture before sowing on ridges for drainage."
+  },
+  {
+    "crop": "Groundnut",
+    "emoji": "🥜",
+    "suitableSoils": ["Sandy", "Red", "Black"],
+    "seasons": ["Kharif", "Zaid"],
+    "durationDays": 115,
+    "costPerAcre": 21000,
+    "yieldPerAcre": 10,
+    "fallbackPricePerQuintal": 6400,
+    "tip": "Apply gypsum at pegging stage in loose soil for well-filled pods."
+  },
+  {
+    "crop": "Chickpea",
+    "emoji": "🫘",
+    "suitableSoils": ["Black", "Alluvial", "Clay"],
+    "seasons": ["Rabi"],
+    "durationDays": 115,
+    "costPerAcre": 14000,
+    "yieldPerAcre": 8,
+    "fallbackPricePerQuintal": 5440,
+    "tip": "Nipping top shoots at 35 days encourages branching and more pods."
+  },
+  {
+    "crop": "Bajra",
+    "emoji": "🌾",
+    "suitableSoils": ["Sandy", "Red", "Black"],
+    "seasons": ["Kharif", "Zaid"],
+    "durationDays": 85,
+    "costPerAcre": 10500,
+    "yieldPerAcre": 12,
+    "fallbackPricePerQuintal": 2625,
+    "tip": "Thin seedlings 15 days after germination so earheads fill evenly in dry zones."
+  },
+  {
+    "crop": "Barley",
+    "emoji": "🌾",
+    "suitableSoils": ["Alluvial", "Sandy"],
+    "seasons": ["Rabi"],
+    "durationDays": 120,
+    "costPerAcre": 13000,
+    "yieldPerAcre": 16,
+    "fallbackPricePerQuintal": 1980,
+    "tip": "Ideal low-water Rabi cereal; two timely irrigations give clean bold grain."
+  },
+  {
+    "crop": "Sunflower",
+    "emoji": "🌻",
+    "suitableSoils": ["Black", "Alluvial", "Red"],
+    "seasons": ["Rabi", "Zaid", "Kharif"],
+    "durationDays": 95,
+    "costPerAcre": 15500,
+    "yieldPerAcre": 8,
+    "fallbackPricePerQuintal": 6800,
+    "tip": "Hand-rub flower heads gently during peak bloom to boost seed setting."
   }
 ]

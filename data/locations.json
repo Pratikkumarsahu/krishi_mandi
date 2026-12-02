@@ -1,7 +1,72 @@
 {
-  "Haryana": ["Karnal", "Kurukshetra", "Ambala", "Hisar"],
-  "Madhya Pradesh": ["Sehore", "Indore", "Bhopal", "Ujjain"],
-  "Maharashtra": ["Nashik", "Pune", "Nagpur", "Lasalgaon"],
-  "Punjab": ["Ludhiana", "Amritsar", "Patiala", "Jalandhar"],
-  "Rajasthan": ["Alwar", "Jaipur", "Kota", "Bikaner"]
+  "Punjab": [
+    "Ludhiana",
+    "Amritsar",
+    "Bathinda",
+    "Jalandhar",
+    "Patiala",
+    "Moga",
+    "Sangrur",
+    "Hoshiarpur"
+  ],
+  "Haryana": [
+    "Karnal",
+    "Kurukshetra",
+    "Panipat",
+    "Ambala",
+    "Hisar",
+    "Rohtak",
+    "Sirsa",
+    "Sonipat"
+  ],
+  "Uttar Pradesh": [
+    "Agra",
+    "Lucknow",
+    "Kanpur",
+    "Varanasi",
+    "Meerut",
+    "Aligarh",
+    "Bareilly",
+    "Prayagraj"
+  ],
+  "Rajasthan": [
+    "Jaipur",
+    "Alwar",
+    "Kota",
+    "Bikaner",
+    "Jodhpur",
+    "Udaipur",
+    "Sri Ganganagar",
+    "Sikar"
+  ],
+  "Madhya Pradesh": [
+    "Indore",
+    "Sehore",
+    "Bhopal",
+    "Ujjain",
+    "Jabalpur",
+    "Gwalior",
+    "Sagar",
+    "Dewas"
+  ],
+  "Maharashtra": [
+    "Nashik",
+    "Pune",
+    "Nagpur",
+    "Lasalgaon",
+    "Ahmednagar",
+    "Solapur",
+    "Kolhapur",
+    "Amravati"
+  ],
+  "Gujarat": [
+    "Ahmedabad",
+    "Rajkot",
+    "Surat",
+    "Vadodara",
+    "Junagadh",
+    "Mehsana",
+    "Bhavnagar",
+    "Banaskantha"
+  ]
 }

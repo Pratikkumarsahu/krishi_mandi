@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Menu, Sprout, User, X } from "lucide-react";
+import { ArrowLeft, LogOut, Menu, Sprout, User, X } from "lucide-react";
 
 const NAV_LINKS = [
   { href: "/overview", label: "Live Mandis" },
@@ -15,8 +15,68 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
   const isAuthPage = pathname === "/auth" || pathname.startsWith("/auth/");
+
+  // Fetch the current authenticated user from GET /api/auth/me
+  const loadCurrentUser = useCallback(async () => {
+    try {
+      const response = await fetch("/api/auth/me", { cache: "no-store" });
+      if (!response.ok) {
+        setUser(null);
+        return;
+      }
+      const data = await response.json();
+      setUser(data?.user || null);
+    } catch {
+      setUser(null);
+    }
+  }, []);
+
+  // Refresh session state on route change or auth state events
+  useEffect(() => {
+    let active = true;
+    const syncSession = async () => {
+      try {
+        const response = await fetch("/api/auth/me", { cache: "no-store" });
+        if (!active) return;
+        if (!response.ok) {
+          setUser(null);
+          return;
+        }
+        const data = await response.json();
+        if (active) setUser(data?.user || null);
+      } catch {
+        if (active) setUser(null);
+      }
+    };
+
+    syncSession();
+    window.addEventListener("krishi-auth-changed", loadCurrentUser);
+    return () => {
+      active = false;
+      window.removeEventListener("krishi-auth-changed", loadCurrentUser);
+    };
+  }, [pathname, loadCurrentUser]);
+
+  // Sign out via POST /api/auth/logout
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setUser(null);
+      setMobileOpen(false);
+      window.dispatchEvent(new Event("krishi-auth-changed"));
+      router.push("/auth");
+      router.refresh();
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 bg-forest-green/95 backdrop-blur-md border-b border-dark-outline-variant/60">
@@ -59,7 +119,23 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-gutter-sm">
-          {isAuthPage ? (
+          {user ? (
+            <div className="flex items-center gap-gutter-sm">
+              <span className="hidden sm:inline-flex items-center gap-gutter-xs px-3.5 py-2 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant font-label text-label-lg">
+                <User className="w-4 h-4 text-harvest-gold" aria-hidden="true" />
+                <span className="max-w-32 truncate">{user.name}</span>
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-lg shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 disabled:opacity-60 shrink-0"
+              >
+                <LogOut className="w-4 h-4" aria-hidden="true" />
+                <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
+              </button>
+            </div>
+          ) : isAuthPage ? (
             <Link
               href="/overview"
               className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-forest-surface-glass text-on-forest-green border border-harvest-gold/40 font-label text-label-lg hover:border-harvest-gold transition-colors duration-state-change shrink-0"
@@ -106,6 +182,12 @@ export function Navbar() {
               className="px-gutter-md pb-gutter-md pt-gutter-sm flex flex-col gap-gutter-sm"
               aria-label="Mobile Navigation"
             >
+              {user && (
+                <div className="px-gutter-md py-2 rounded-lg bg-forest-surface-glass/60 text-harvest-gold font-label text-label-sm flex items-center gap-gutter-xs">
+                  <User className="w-4 h-4" aria-hidden="true" />
+                  <span>Signed in as {user.name}</span>
+                </div>
+              )}
               {NAV_LINKS.map((link) => {
                 const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
                 return (

@@ -1,21 +1,31 @@
 "use client";
 
-import { motion, MotionConfig } from "framer-motion";
+import { motion, MotionConfig, useReducedMotion } from "framer-motion";
 import { cn } from "cn";
 
-const SURFACE_EASE = [0.2, 0, 0, 1];
+// DESIGN.md surface-enter timing: 300ms, cubic-bezier(0.2, 0, 0, 1)
+const SURFACE_TRANSITION = {
+  duration: 0.3,
+  ease: [0.2, 0, 0, 1],
+};
 
 export function MotionProvider({ children }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
 export function SurfaceReveal({ children, className, delay = 0, y = 14 }) {
+  const prefersReducedMotion = useReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.3, delay, ease: SURFACE_EASE }}
+      transition={{ ...SURFACE_TRANSITION, delay }}
       className={className}
     >
       {children}
@@ -24,6 +34,12 @@ export function SurfaceReveal({ children, className, delay = 0, y = 14 }) {
 }
 
 export function StaggerGrid({ children, className }) {
+  const prefersReducedMotion = useReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <div className={cn(className)}>{children}</div>;
+  }
+
   return (
     <motion.div
       initial="hidden"
@@ -45,6 +61,12 @@ export function StaggerGrid({ children, className }) {
 }
 
 export function StaggerItem({ children, className }) {
+  const prefersReducedMotion = useReducedMotion();
+
+  if (prefersReducedMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
   return (
     <motion.div
       variants={{
@@ -52,7 +74,7 @@ export function StaggerItem({ children, className }) {
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.28, ease: SURFACE_EASE },
+          transition: SURFACE_TRANSITION,
         },
       }}
       className={className}
