@@ -1,0 +1,26 @@
+[
+  {
+    "crop": "Wheat (Sharbati)",
+    "soils": ["Alluvial", "Loamy", "Black"],
+    "seasons": ["Rabi"],
+    "durationDays": 135,
+    "costPerAcre": 18500,
+    "yieldPerAcre": 20
+  },
+  {
+    "crop": "Mustard",
+    "soils": ["Loamy", "Sandy Loam", "Alluvial"],
+    "seasons": ["Rabi"],
+    "durationDays": 115,
+    "costPerAcre": 14000,
+    "yieldPerAcre": 9
+  },
+  {
+    "crop": "Onion (Red)",
+    "soils": ["Loamy", "Black", "Red"],
+    "seasons": ["Rabi", "Kharif"],
+    "durationDays": 120,
+    "costPerAcre": 32000,
+    "yieldPerAcre": 85
+  }
+]

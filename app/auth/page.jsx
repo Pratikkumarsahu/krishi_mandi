@@ -1,0 +1,298 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Leaf,
+  Lock,
+  Mail,
+  ShieldCheck,
+  Sprout,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { InputField } from "@/components/ui/input";
+import { SurfaceReveal } from "@/components/ui/motion-primitives";
+import { HarvestIllustration } from "@/components/cards/HarvestIllustration";
+
+export default function AuthPage() {
+  const [mode, setMode] = useState("login");
+  const [statusMessage, setStatusMessage] = useState("");
+  const prefersReducedMotion = useReducedMotion();
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    setStatusMessage(
+      mode === "login"
+        ? "Demo preview: signed in as Ramesh Patidar. Head to Dashboard to view live mandi rates."
+        : "Demo preview: Kisan account created! Head to Dashboard to configure your farm."
+    );
+  };
+
+  return (
+    <section className="flex-1 flex items-center justify-center px-gutter-md md:px-page-margin py-gutter-xl relative overflow-hidden">
+      {/* Subtle Floating Leaf Shapes */}
+      <motion.span
+        aria-hidden="true"
+        animate={prefersReducedMotion ? undefined : { y: [0, -8, 0], rotate: [0, 6, 0] }}
+        transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
+        className="hidden md:flex absolute top-12 left-8 text-leaf-green/20 pointer-events-none select-none"
+      >
+        <Leaf className="w-14 h-14" />
+      </motion.span>
+      <motion.span
+        aria-hidden="true"
+        animate={prefersReducedMotion ? undefined : { y: [0, -8, 0], rotate: [0, -6, 0] }}
+        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        className="hidden md:flex absolute bottom-14 right-10 text-harvest-gold/30 pointer-events-none select-none"
+      >
+        <Sprout className="w-11 h-11" />
+      </motion.span>
+
+      <SurfaceReveal className="w-full max-w-5xl rounded-2xl overflow-hidden bg-warm-cream border border-light-outline-variant/50 cream-shadow grid grid-cols-1 lg:grid-cols-12 relative z-10">
+        {/* Left Visual Panel: Illustrated Farm Scene on Deep Green + Quote */}
+        <aside className="lg:col-span-5 bg-forest-green text-on-forest-green p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg grain-overlay relative overflow-hidden">
+          <Leaf
+            aria-hidden="true"
+            className="w-14 h-14 absolute -top-2 -right-2 text-harvest-gold/15 pointer-events-none"
+          />
+
+          <div className="flex flex-col gap-gutter-md relative z-10">
+            <span className="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full glass-panel font-label text-label-sm text-harvest-gold">
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              Krishi Mandi • Kisan Account
+            </span>
+            <h1 className="font-headline text-display-md-mobile md:text-headline-lg text-on-forest-green text-balance">
+              Every harvest deserves the <span className="text-harvest-gold">fairest mandi price</span>.
+            </h1>
+          </div>
+
+          <div className="rounded-2xl overflow-hidden border border-harvest-gold/25 bg-dark-surface-container-low relative z-10">
+            <HarvestIllustration variant="basket" className="h-56" />
+          </div>
+
+          {/* Farmer Quote */}
+          <blockquote className="glass-panel rounded-xl p-gutter-md flex flex-col gap-gutter-sm relative z-10">
+            <p className="font-body text-body-md text-on-forest-green text-pretty">
+              &quot;When farmers know the real mandi rate before leaving the village, every quintal
+              earns its true worth.&quot;
+            </p>
+            <footer className="flex items-center gap-gutter-sm">
+              <span className="w-8 h-8 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-sm flex items-center justify-center shrink-0">
+                RP
+              </span>
+              <div>
+                <p className="font-label text-label-sm text-harvest-gold">Ramesh Patidar</p>
+                <p className="font-label text-label-sm text-dark-on-surface-variant">
+                  Wheat Farmer • Sehore, MP
+                </p>
+              </div>
+            </footer>
+          </blockquote>
+        </aside>
+
+        {/* Right Form Panel: Cream Card with Login & Sign up Tabs */}
+        <section className="lg:col-span-7 p-gutter-lg md:p-gutter-xl flex flex-col justify-center gap-gutter-md bg-light-surface-container-low">
+          {/* Mode Switcher Tabs */}
+          <div
+            className="flex items-center gap-gutter-xs p-1 rounded-full bg-light-surface-container-high self-start"
+            role="tablist"
+            aria-label="Authentication mode"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "login"}
+              onClick={() => {
+                setMode("login");
+                setStatusMessage("");
+              }}
+              className={`px-gutter-lg py-2 rounded-full font-label text-label-lg transition-colors duration-state-change ${
+                mode === "login"
+                  ? "bg-forest-green text-on-forest-green"
+                  : "text-light-on-surface-variant hover:text-forest-green"
+              }`}
+            >
+              Login
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "signup"}
+              onClick={() => {
+                setMode("signup");
+                setStatusMessage("");
+              }}
+              className={`px-gutter-lg py-2 rounded-full font-label text-label-lg transition-colors duration-state-change ${
+                mode === "signup"
+                  ? "bg-forest-green text-on-forest-green"
+                  : "text-light-on-surface-variant hover:text-forest-green"
+              }`}
+            >
+              Sign up
+            </button>
+          </div>
+
+          {mode === "login" ? (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
+              <div>
+                <h2 className="font-headline text-headline-md text-forest-green">Welcome back</h2>
+                <p className="font-body text-body-md text-light-on-surface-variant mt-1">
+                  Sign in to check your saved mandis and AI selling alerts.
+                </p>
+              </div>
+
+              <InputField
+                id="login-email"
+                type="email"
+                label="Email"
+                icon={Mail}
+                placeholder="ramesh.patidar@kisan.in"
+                autoComplete="email"
+              />
+
+              <InputField
+                id="login-password"
+                type="password"
+                label="Password"
+                icon={Lock}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                labelAction={
+                  <Link href="#forgot" className="font-label text-label-sm text-light-secondary hover:underline">
+                    Forgot password?
+                  </Link>
+                }
+              />
+
+              <Button type="submit" variant="harvest" size="pill" className="mt-gutter-xs">
+                <span>Login to Krishi Mandi</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
+              <div>
+                <h2 className="font-headline text-headline-md text-forest-green">
+                  Create your account
+                </h2>
+                <p className="font-body text-body-md text-light-on-surface-variant mt-1">
+                  Join 4.8 lakh+ farmers tracking live mandi rates.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <InputField
+                  id="signup-name"
+                  type="text"
+                  label="Full name"
+                  placeholder="e.g. Rajesh Patel"
+                  autoComplete="name"
+                />
+
+                <InputField
+                  id="signup-email"
+                  type="email"
+                  label="Email"
+                  icon={Mail}
+                  placeholder="you@kisan.in"
+                  autoComplete="email"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <InputField
+                  id="signup-password"
+                  type="password"
+                  label="Password"
+                  icon={Lock}
+                  placeholder="Create password"
+                  autoComplete="new-password"
+                />
+
+                <InputField
+                  id="signup-confirm"
+                  type="password"
+                  label="Confirm password"
+                  icon={Lock}
+                  placeholder="Repeat password"
+                  autoComplete="new-password"
+                />
+              </div>
+
+              <Button type="submit" variant="harvest" size="pill" className="mt-gutter-xs">
+                <span>Create Account</span>
+                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+              </Button>
+            </form>
+          )}
+
+          {statusMessage && (
+            <div
+              role="status"
+              className="rounded-xl bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-3 font-body text-body-md flex items-center justify-between gap-gutter-sm"
+            >
+              <span>{statusMessage}</span>
+              <Link href="/dashboard" className="font-label text-label-sm underline shrink-0">
+                Open Dashboard
+              </Link>
+            </div>
+          )}
+
+          {/* Divider + Google-style Secondary Button */}
+          <div className="flex items-center gap-gutter-sm">
+            <span className="flex-1 h-px bg-light-outline-variant/60" />
+            <span className="font-label text-label-sm text-light-on-surface-variant">
+              or continue with
+            </span>
+            <span className="flex-1 h-px bg-light-outline-variant/60" />
+          </div>
+
+          <Button
+            type="button"
+            variant="creamOutline"
+            size="pill"
+            className="w-full"
+            onClick={() =>
+              setStatusMessage("Google Sign-In will connect once OAuth credentials are configured.")
+            }
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+              />
+            </svg>
+            <span>Continue with Google</span>
+          </Button>
+
+          <p className="font-label text-label-sm text-light-on-surface-variant text-center pt-gutter-xs">
+            By continuing, you agree to Krishi Mandi&apos;s{" "}
+            <Link href="#terms" className="text-forest-green underline">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="#privacy" className="text-forest-green underline">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        </section>
+      </SurfaceReveal>
+    </section>
+  );
+}

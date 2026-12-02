@@ -1,0 +1,623 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Krishi Mandi — Know Your Price. Grow Your Profit.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#0F2E1D',
+        'on-forest-green': '#FFFFFF',
+        'forest-surface-glass': '#183625',
+        'leaf-green': '#3FA34D',
+        'on-leaf-green': '#002106',
+        'harvest-gold': '#F2B33D',
+        'on-harvest-gold': '#281900',
+        'warm-cream': '#FBF6E9',
+        'on-warm-cream': '#1D1C14',
+        'soft-clay': '#D98A6C',
+        'on-soft-clay': '#2B140C',
+        'soft-clay-tint': '#F5E3DC',
+        'success': '#3FA34D',
+        'on-success': '#002106',
+        'warning': '#F2B33D',
+        'on-warning': '#281900',
+        'light-primary': '#0F2E1D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C8EBD1',
+        'light-on-primary-container': '#022111',
+        'light-secondary': '#006E24',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#90F695',
+        'light-on-secondary-container': '#00390F',
+        'light-tertiary': '#7E5700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEED9',
+        'light-on-tertiary-container': '#281900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#FBF6E9',
+        'light-on-background': '#1D1C14',
+        'light-surface': '#FBF6E9',
+        'light-surface-dim': '#DEDACD',
+        'light-surface-bright': '#FFFCF6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F0E4',
+        'light-surface-container': '#EFEAE0',
+        'light-surface-container-high': '#E7E2D6',
+        'light-surface-container-highest': '#DFDAD0',
+        'light-on-surface': '#1D1C14',
+        'light-surface-variant': '#DEE4DD',
+        'light-on-surface-variant': '#424843',
+        'light-outline': '#727972',
+        'light-outline-variant': '#C2C8C1',
+        'dark-primary': '#ACCFB6',
+        'dark-on-primary': '#183625',
+        'dark-primary-container': '#0F2E1D',
+        'dark-on-primary-container': '#C8EBD1',
+        'dark-secondary': '#78DC7E',
+        'dark-on-secondary': '#00390F',
+        'dark-secondary-container': '#183625',
+        'dark-on-secondary-container': '#99FF9D',
+        'dark-tertiary': '#F2B33D',
+        'dark-on-tertiary': '#281900',
+        'dark-tertiary-container': '#382500',
+        'dark-on-tertiary-container': '#FFEED9',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F2E1D',
+        'dark-on-background': '#FBF6E9',
+        'dark-surface': '#0F2E1D',
+        'dark-surface-dim': '#0A2014',
+        'dark-surface-bright': '#183625',
+        'dark-surface-container-lowest': '#081A10',
+        'dark-surface-container-low': '#143824',
+        'dark-surface-container': '#183625',
+        'dark-surface-container-high': '#234632',
+        'dark-surface-container-highest': '#2F4D3A',
+        'dark-on-surface': '#FBF6E9',
+        'dark-surface-variant': '#2F4D3A',
+        'dark-on-surface-variant': '#C8EBD1',
+        'dark-outline': '#779881',
+        'dark-outline-variant': '#2F4D3A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-hover': '220ms',
+        'surface-enter': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .grain-overlay {
+      background-image: radial-gradient(rgba(251, 246, 233, 0.06) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+    .gold-glow {
+      background: radial-gradient(circle at center, rgba(242, 179, 61, 0.22) 0%, rgba(242, 179, 61, 0.05) 48%, transparent 72%);
+    }
+    .glass-panel {
+      background: rgba(24, 54, 37, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(242, 179, 61, 0.22);
+    }
+    .cream-shadow {
+      box-shadow: 0 14px 36px -10px rgba(15, 46, 29, 0.08);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .float-slow { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-warm-cream text-on-warm-cream font-body antialiased selection:bg-harvest-gold selection:text-on-harvest-gold">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Consistent Navbar -->
+    <header class="sticky top-0 z-40 bg-forest-green/95 backdrop-blur-md border-b border-dark-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="#top" class="flex items-center gap-gutter-sm group">
+          <span class="w-10 h-10 rounded-xl bg-harvest-gold text-on-harvest-gold flex items-center justify-center shadow-sm transition-transform duration-state-change group-hover:scale-105">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">agriculture</span>
+          </span>
+          <span class="flex flex-col">
+            <span class="font-headline text-title-lg text-on-forest-green leading-none" data-design-text-token="title-lg">Krishi Mandi</span>
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Bharat Agri-Market</span>
+          </span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-gutter-xl" aria-label="Primary Navigation">
+          <a href="../home-mandi-overview/HomeMandiOverview.html" class="font-label text-label-lg text-on-forest-green/85 hover:text-harvest-gold transition-colors duration-state-change pb-1" data-design-text-token="label-lg">Dashboard</a>
+          <a href="#features" class="font-label text-label-lg text-on-forest-green/85 hover:text-harvest-gold transition-colors duration-state-change pb-1" data-design-text-token="label-lg">Trends</a>
+          <a href="#how-it-works" class="font-label text-label-lg text-on-forest-green/85 hover:text-harvest-gold transition-colors duration-state-change pb-1" data-design-text-token="label-lg">Insights</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../auth-login-signup/LoginSignup.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-lg shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg">Login</span>
+          </a>
+          <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav Drawer -->
+      <div id="mobile-nav" class="hidden md:hidden px-gutter-md pb-gutter-md border-t border-dark-outline-variant/50 bg-forest-green">
+        <div class="flex flex-col gap-gutter-sm pt-gutter-sm">
+          <a href="../home-mandi-overview/HomeMandiOverview.html" class="px-gutter-md py-2 rounded-lg text-on-forest-green font-label text-label-lg">Dashboard</a>
+          <a href="#features" class="px-gutter-md py-2 rounded-lg text-on-forest-green font-label text-label-lg">Trends</a>
+          <a href="#how-it-works" class="px-gutter-md py-2 rounded-lg text-on-forest-green font-label text-label-lg">Insights</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+      <!-- Dark Forest Green Hero -->
+      <section class="relative overflow-hidden bg-forest-green text-on-forest-green grain-overlay">
+        <div class="gold-glow absolute -top-20 right-12 w-96 h-96 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl md:py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center relative z-10">
+          <!-- Hero Left -->
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <div class="inline-flex items-center gap-gutter-sm self-start px-3.5 py-1.5 rounded-full glass-panel">
+              <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Live mandi network" class="inline-block w-2.5 h-2.5 rounded-full bg-leaf-green shrink-0"></span>
+              <span class="font-label text-label-sm text-harvest-gold" data-design-text-token="label-sm">Trusted across 1,240+ Indian Mandis</span>
+            </div>
+
+            <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-forest-green text-balance" data-design-text-token="display-lg">
+              Know your price. <span class="text-harvest-gold">Grow your profit.</span>
+            </h1>
+
+            <p class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              Check live mandi rates, spot 14-day price trends, compare nearby markets, and get simple AI selling advice—all built for Indian farmers.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+              <a href="../auth-login-signup/LoginSignup.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-lg shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 shrink-0">
+                <span data-design-text-token="label-lg">Get Started</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </a>
+
+              <a href="../home-mandi-overview/HomeMandiOverview.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full glass-panel text-on-forest-green font-label text-label-lg transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 shrink-0">
+                <span class="material-symbols-outlined text-title-md text-harvest-gold" aria-hidden="true">monitoring</span>
+                <span data-design-text-token="label-lg">See Live Prices</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Hero Right: Large Empty Centered Area for 3D Floating Wheat / Globe Model -->
+          <div class="lg:col-span-6 flex items-center justify-center">
+            <div id="hero-3d-stage" class="w-full min-h-80 md:min-h-96 rounded-2xl glass-panel border-dashed border-harvest-gold/40 flex flex-col items-center justify-center p-gutter-xl text-center relative overflow-hidden">
+              <div class="gold-glow absolute inset-0 pointer-events-none"></div>
+              <div class="relative z-10 flex flex-col items-center gap-gutter-sm float-slow">
+                <span class="w-16 h-16 rounded-2xl bg-forest-surface-glass border border-harvest-gold/35 flex items-center justify-center text-harvest-gold shadow-lg">
+                  <span class="material-symbols-outlined text-display-md-mobile" aria-hidden="true">deployed_code</span>
+                </span>
+                <p class="font-title text-title-md text-on-forest-green" data-design-text-token="title-md">3D Wheat &amp; Globe Stage</p>
+                <p class="font-label text-label-sm text-dark-on-surface-variant max-w-xs" data-design-text-token="label-sm">Reserved mount area for interactive 3D floating wheat sheaf &amp; Bharat mandi globe</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Price Ticker Strip -->
+      <section aria-label="Live Crop Price Ticker" class="bg-dark-surface-container-low text-on-forest-green border-y border-dark-outline-variant/60">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-xl glass-panel">
+            <span class="font-title text-title-md text-on-forest-green" data-design-text-token="title-md">🌾 Wheat</span>
+            <span class="inline-flex items-center gap-1 font-mono text-mono-md text-dark-secondary tabular-nums" data-design-text-token="mono-md">
+              ₹2,640
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">trending_up</span>
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-xl glass-panel">
+            <span class="font-title text-title-md text-on-forest-green" data-design-text-token="title-md">🍚 Rice (Basmati)</span>
+            <span class="inline-flex items-center gap-1 font-mono text-mono-md text-dark-secondary tabular-nums" data-design-text-token="mono-md">
+              ₹4,180
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">trending_up</span>
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-xl glass-panel">
+            <span class="font-title text-title-md text-on-forest-green" data-design-text-token="title-md">☁️ Cotton</span>
+            <span class="inline-flex items-center gap-1 font-mono text-mono-md text-soft-clay tabular-nums" data-design-text-token="mono-md">
+              ₹7,320
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">trending_down</span>
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-xl glass-panel">
+            <span class="font-title text-title-md text-on-forest-green" data-design-text-token="title-md">🌼 Mustard</span>
+            <span class="inline-flex items-center gap-1 font-mono text-mono-md text-harvest-gold tabular-nums" data-design-text-token="mono-md">
+              ₹5,890
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">trending_up</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Animated Stats Row -->
+      <section class="max-w-7xl mx-auto px-gutter-md md:px-page-margin pt-gutter-xl md:pt-section">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          <div class="rounded-2xl bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/40 cream-shadow flex items-center justify-between gap-gutter-md">
+            <div>
+              <p class="font-mono text-display-md-mobile md:text-display-md text-forest-green tabular-nums stat-counter" data-target="1240" data-suffix="+">1,240+</p>
+              <p class="font-title text-title-md text-light-on-surface-variant" data-design-text-token="title-md">Mandis Covered</p>
+            </div>
+            <span class="w-12 h-12 rounded-2xl bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">storefront</span>
+            </span>
+          </div>
+
+          <div class="rounded-2xl bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/40 cream-shadow flex items-center justify-between gap-gutter-md">
+            <div>
+              <p class="font-mono text-display-md-mobile md:text-display-md text-forest-green tabular-nums stat-counter" data-target="85" data-suffix="+">85+</p>
+              <p class="font-title text-title-md text-light-on-surface-variant" data-design-text-token="title-md">Crops Tracked</p>
+            </div>
+            <span class="w-12 h-12 rounded-2xl bg-light-tertiary-container text-light-on-tertiary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">eco</span>
+            </span>
+          </div>
+
+          <div class="rounded-2xl bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/40 cream-shadow flex items-center justify-between gap-gutter-md">
+            <div>
+              <p class="font-mono text-display-md-mobile md:text-display-md text-forest-green tabular-nums stat-counter" data-target="480" data-suffix="K+">480K+</p>
+              <p class="font-title text-title-md text-light-on-surface-variant" data-design-text-token="title-md">Farmers Helped</p>
+            </div>
+            <span class="w-12 h-12 rounded-2xl bg-soft-clay-tint text-on-soft-clay flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">groups</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bento Grid of 4 Features -->
+      <section id="features" class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl md:py-section flex flex-col gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-xs max-w-2xl">
+          <span class="font-label text-label-sm text-light-secondary uppercase" data-design-text-token="label-sm">Built for Every Harvest</span>
+          <h2 class="font-headline text-display-md-mobile md:text-display-md text-forest-green text-balance" data-design-text-token="display-md">
+            Four tools to sell at the right time &amp; place
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Feature 1: Live Prices (7 cols) -->
+          <article class="md:col-span-7 rounded-2xl bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/40 cream-shadow flex flex-col justify-between gap-gutter-lg transition-transform duration-card-hover ease-card-hover hover:-translate-y-1">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Real-time Feed</span>
+                <h3 class="font-headline text-headline-md text-forest-green" data-design-text-token="headline-md">Live Prices</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty" data-design-text-token="body-md">
+                  See today&#39;s minimum, modal, and maximum quintal rates directly from APMC yards before middlemen quote you a price.
+                </p>
+              </div>
+              <span class="w-12 h-12 rounded-2xl bg-harvest-gold text-on-harvest-gold flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">currency_rupee</span>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md bg-light-surface-container-low rounded-xl p-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-forest-green">🌾 Wheat</span>
+                <span class="font-mono text-mono-md text-forest-green tabular-nums">₹2,640/qtl</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="font-title text-title-md text-forest-green">🌼 Mustard</span>
+                <span class="font-mono text-mono-md text-forest-green tabular-nums">₹5,890/qtl</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Feature 2: Trends (5 cols) -->
+          <article class="md:col-span-5 rounded-2xl bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/40 cream-shadow flex flex-col justify-between gap-gutter-lg transition-transform duration-card-hover ease-card-hover hover:-translate-y-1">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-soft-clay-tint text-on-soft-clay font-label text-label-sm" data-design-text-token="label-sm">14-Day History</span>
+                <h3 class="font-headline text-headline-md text-forest-green" data-design-text-token="headline-md">Price Trends</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Spot rising demand early with simple 7-day and 30-day price movement charts.
+                </p>
+              </div>
+              <span class="w-12 h-12 rounded-2xl bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">show_chart</span>
+              </span>
+            </div>
+
+            <div class="flex items-end gap-gutter-xs h-16 bg-light-surface-container-low rounded-xl px-gutter-md py-gutter-sm">
+              <div class="flex-1 bg-forest-green/35 rounded-t h-6"></div>
+              <div class="flex-1 bg-forest-green/50 rounded-t h-8"></div>
+              <div class="flex-1 bg-leaf-green/75 rounded-t h-10"></div>
+              <div class="flex-1 bg-leaf-green rounded-t h-12"></div>
+              <div class="flex-1 bg-harvest-gold rounded-t h-14"></div>
+            </div>
+          </article>
+
+          <!-- Feature 3: Nearby Markets (5 cols) -->
+          <article class="md:col-span-5 rounded-2xl bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/40 cream-shadow flex flex-col justify-between gap-gutter-lg transition-transform duration-card-hover ease-card-hover hover:-translate-y-1">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm" data-design-text-token="label-sm">Distance &amp; Gate Hours</span>
+                <h3 class="font-headline text-headline-md text-forest-green" data-design-text-token="headline-md">Nearby Markets</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Compare mandis within 50 km so extra tractor fuel never eats into a slightly higher bid.
+                </p>
+              </div>
+              <span class="w-12 h-12 rounded-2xl bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">location_on</span>
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between bg-light-surface-container-low rounded-xl p-gutter-md">
+              <span class="font-title text-title-md text-forest-green">Indore Mandi</span>
+              <span class="font-mono text-mono-md text-light-secondary tabular-nums">12 km away</span>
+            </div>
+          </article>
+
+          <!-- Feature 4: AI Advice (7 cols, Dark Forest Green Accent Card) -->
+          <article class="md:col-span-7 rounded-2xl bg-forest-green text-on-forest-green p-gutter-lg shadow-xl flex flex-col justify-between gap-gutter-lg grain-overlay transition-transform duration-card-hover ease-card-hover hover:-translate-y-1">
+            <div class="flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full glass-panel font-label text-label-sm text-harvest-gold" data-design-text-token="label-sm">Smart Sell / Hold</span>
+                <h3 class="font-headline text-headline-md text-on-forest-green" data-design-text-token="headline-md">AI Crop &amp; Selling Advice</h3>
+                <p class="font-body text-body-md text-dark-on-surface-variant max-w-md text-pretty" data-design-text-token="body-md">
+                  Plain-language guidance combining mandi arrivals, weather forecasts, and MSP benchmarks so you know when to sell or hold.
+                </p>
+              </div>
+              <span class="w-12 h-12 rounded-2xl bg-harvest-gold text-on-harvest-gold flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">auto_awesome</span>
+              </span>
+            </div>
+
+            <div class="glass-panel rounded-xl p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+              <p class="font-body text-body-md text-on-forest-green" data-design-text-token="body-md">
+                🌾 &#34;Wheat bids at Sehore are ₹145 above MSP—good window to sell 70% today.&#34;
+              </p>
+              <span class="px-3 py-1 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-sm shrink-0 self-start sm:self-auto">Sell Signal</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- How It Works: 3-Step Section -->
+      <section id="how-it-works" class="bg-light-surface-container-low border-y border-light-outline-variant/50 py-gutter-xl md:py-section">
+        <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs max-w-xl">
+            <span class="font-label text-label-sm text-light-secondary uppercase" data-design-text-token="label-sm">Simple 3-Step Flow</span>
+            <h2 class="font-headline text-display-md-mobile md:text-display-md text-forest-green text-balance" data-design-text-token="display-md">
+              How Krishi Mandi works
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <div class="rounded-2xl bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/40 cream-shadow flex flex-col gap-gutter-md">
+              <span class="w-10 h-10 rounded-full bg-forest-green text-harvest-gold font-mono text-mono-md flex items-center justify-center">1</span>
+              <h3 class="font-headline text-headline-md text-forest-green" data-design-text-token="headline-md">Pick your crop &amp; district</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Select Wheat, Rice, Cotton, Mustard, or 80+ other crops and see every open mandi within your driving radius.
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/40 cream-shadow flex flex-col gap-gutter-md">
+              <span class="w-10 h-10 rounded-full bg-forest-green text-harvest-gold font-mono text-mono-md flex items-center justify-center">2</span>
+              <h3 class="font-headline text-headline-md text-forest-green" data-design-text-token="headline-md">Compare rates &amp; trends</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Check live modal prices against 14-day averages so you immediately spot which market is paying a fair premium.
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/40 cream-shadow flex flex-col gap-gutter-md">
+              <span class="w-10 h-10 rounded-full bg-harvest-gold text-on-harvest-gold font-mono text-mono-md flex items-center justify-center">3</span>
+              <h3 class="font-headline text-headline-md text-forest-green" data-design-text-token="headline-md">Sell with AI confidence</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Follow clear sell-or-hold alerts backed by arrival volumes and weather, and lock in higher profit per quintal.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Testimonials -->
+      <section class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl md:py-section flex flex-col gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-xs max-w-xl">
+          <span class="font-label text-label-sm text-light-secondary uppercase" data-design-text-token="label-sm">Farmer Stories</span>
+          <h2 class="font-headline text-display-md-mobile md:text-display-md text-forest-green text-balance" data-design-text-token="display-md">
+            Trusted in mandis across India
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <blockquote class="rounded-2xl bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/40 cream-shadow flex flex-col justify-between gap-gutter-md">
+            <p class="font-body text-body-md text-on-warm-cream text-pretty" data-design-text-token="body-md">
+              &#34;I checked Sehore rates on Krishi Mandi before loading my trolley and earned ₹160 more per quintal on my Sharbati wheat.&#34;
+            </p>
+            <footer class="pt-gutter-sm border-t border-light-outline-variant/40 flex items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-title text-title-md text-forest-green">Ramesh Patidar</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant">Sehore, Madhya Pradesh</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">🌾 Wheat</span>
+            </footer>
+          </blockquote>
+
+          <blockquote class="rounded-2xl bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/40 cream-shadow flex flex-col justify-between gap-gutter-md">
+            <p class="font-body text-body-md text-on-warm-cream text-pretty" data-design-text-token="body-md">
+              &#34;The AI hold alert told me Lasalgaon arrivals were dipping. Waiting four days gave me ₹280/qtl extra on my onion lot.&#34;
+            </p>
+            <footer class="pt-gutter-sm border-t border-light-outline-variant/40 flex items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-title text-title-md text-forest-green">Suresh Deshmukh</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant">Nashik, Maharashtra</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-soft-clay-tint text-on-soft-clay font-label text-label-sm">🧅 Onion</span>
+            </footer>
+          </blockquote>
+
+          <blockquote class="rounded-2xl bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/40 cream-shadow flex flex-col justify-between gap-gutter-md">
+            <p class="font-body text-body-md text-on-warm-cream text-pretty" data-design-text-token="body-md">
+              &#34;Simple numbers, big text, and zero confusion. Even my father checks mustard rates every morning at 7 AM.&#34;
+            </p>
+            <footer class="pt-gutter-sm border-t border-light-outline-variant/40 flex items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-title text-title-md text-forest-green">Harpreet Singh</p>
+                <p class="font-label text-label-sm text-light-on-surface-variant">Karnal, Haryana</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm">🌼 Mustard</span>
+            </footer>
+          </blockquote>
+        </div>
+      </section>
+
+      <!-- Final CTA -->
+      <section class="max-w-7xl mx-auto px-gutter-md md:px-page-margin pb-gutter-xl md:pb-section">
+        <div class="rounded-2xl bg-forest-green text-on-forest-green p-gutter-xl md:p-section relative overflow-hidden grain-overlay flex flex-col md:flex-row md:items-center justify-between gap-gutter-xl shadow-2xl">
+          <div class="gold-glow absolute -right-16 -top-16 w-80 h-80 pointer-events-none"></div>
+          <div class="relative z-10 flex flex-col gap-gutter-sm max-w-xl">
+            <span class="font-label text-label-sm text-harvest-gold uppercase" data-design-text-token="label-sm">Free for Indian Farmers</span>
+            <h2 class="font-headline text-display-md-mobile md:text-display-md text-on-forest-green text-balance" data-design-text-token="display-md">
+              Ready to get the best rate for your next harvest?
+            </h2>
+            <p class="font-body text-body-lg text-dark-on-surface-variant text-pretty" data-design-text-token="body-lg">
+              Sign in with your mobile number in 30 seconds and get daily mandi alerts for your district.
+            </p>
+          </div>
+          <div class="relative z-10 flex flex-wrap items-center gap-gutter-md shrink-0">
+            <a href="../auth-login-signup/LoginSignup.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-lg shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 shrink-0">
+              <span data-design-text-token="label-lg">Get Started Free</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Consistent Footer -->
+    <footer class="bg-forest-green text-on-forest-green border-t border-dark-outline-variant/60 mt-auto">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
+        <div class="md:col-span-5 flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded-lg bg-harvest-gold text-on-harvest-gold flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">agriculture</span>
+            </span>
+            <span class="font-headline text-title-lg text-on-forest-green">Krishi Mandi</span>
+          </div>
+          <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+            Empowering Indian farmers with transparent mandi prices and AI-backed selling decisions.
+          </p>
+        </div>
+
+        <div class="md:col-span-4 flex flex-wrap gap-gutter-lg font-label text-label-lg text-dark-on-surface-variant">
+          <a href="../home-mandi-overview/HomeMandiOverview.html" class="hover:text-harvest-gold transition-colors">Dashboard</a>
+          <a href="#features" class="hover:text-harvest-gold transition-colors">Trends</a>
+          <a href="#how-it-works" class="hover:text-harvest-gold transition-colors">Insights</a>
+          <a href="../auth-login-signup/LoginSignup.html" class="hover:text-harvest-gold transition-colors">Login</a>
+        </div>
+
+        <div class="md:col-span-3 md:text-right">
+          <p class="font-label text-label-sm text-harvest-gold" data-design-text-token="label-sm">Kisan Helpline: 1800-180-1551</p>
+          <p class="font-label text-label-sm text-dark-on-surface-variant mt-1" data-design-text-token="label-sm">© 2026 Krishi Mandi India</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('mobile-menu-btn');
+      var mobileNav = document.getElementById('mobile-nav');
+      if (menuBtn && mobileNav) {
+        menuBtn.addEventListener('click', function () {
+          mobileNav.classList.toggle('hidden');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

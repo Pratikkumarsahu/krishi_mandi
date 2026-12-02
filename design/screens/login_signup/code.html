@@ -1,0 +1,453 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login &amp; Sign Up — Krishi Mandi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#0F2E1D',
+        'on-forest-green': '#FFFFFF',
+        'forest-surface-glass': '#183625',
+        'leaf-green': '#3FA34D',
+        'on-leaf-green': '#002106',
+        'harvest-gold': '#F2B33D',
+        'on-harvest-gold': '#281900',
+        'warm-cream': '#FBF6E9',
+        'on-warm-cream': '#1D1C14',
+        'soft-clay': '#D98A6C',
+        'on-soft-clay': '#2B140C',
+        'soft-clay-tint': '#F5E3DC',
+        'success': '#3FA34D',
+        'on-success': '#002106',
+        'warning': '#F2B33D',
+        'on-warning': '#281900',
+        'light-primary': '#0F2E1D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#C8EBD1',
+        'light-on-primary-container': '#022111',
+        'light-secondary': '#006E24',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#90F695',
+        'light-on-secondary-container': '#00390F',
+        'light-tertiary': '#7E5700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEED9',
+        'light-on-tertiary-container': '#281900',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-background': '#FBF6E9',
+        'light-on-background': '#1D1C14',
+        'light-surface': '#FBF6E9',
+        'light-surface-dim': '#DEDACD',
+        'light-surface-bright': '#FFFCF6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F0E4',
+        'light-surface-container': '#EFEAE0',
+        'light-surface-container-high': '#E7E2D6',
+        'light-surface-container-highest': '#DFDAD0',
+        'light-on-surface': '#1D1C14',
+        'light-surface-variant': '#DEE4DD',
+        'light-on-surface-variant': '#424843',
+        'light-outline': '#727972',
+        'light-outline-variant': '#C2C8C1',
+        'dark-primary': '#ACCFB6',
+        'dark-on-primary': '#183625',
+        'dark-primary-container': '#0F2E1D',
+        'dark-on-primary-container': '#C8EBD1',
+        'dark-secondary': '#78DC7E',
+        'dark-on-secondary': '#00390F',
+        'dark-secondary-container': '#183625',
+        'dark-on-secondary-container': '#99FF9D',
+        'dark-tertiary': '#F2B33D',
+        'dark-on-tertiary': '#281900',
+        'dark-tertiary-container': '#382500',
+        'dark-on-tertiary-container': '#FFEED9',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F2E1D',
+        'dark-on-background': '#FBF6E9',
+        'dark-surface': '#0F2E1D',
+        'dark-surface-dim': '#0A2014',
+        'dark-surface-bright': '#183625',
+        'dark-surface-container-lowest': '#081A10',
+        'dark-surface-container-low': '#143824',
+        'dark-surface-container': '#183625',
+        'dark-surface-container-high': '#234632',
+        'dark-surface-container-highest': '#2F4D3A',
+        'dark-on-surface': '#FBF6E9',
+        'dark-surface-variant': '#2F4D3A',
+        'dark-on-surface-variant': '#C8EBD1',
+        'dark-outline': '#779881',
+        'dark-outline-variant': '#2F4D3A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'card-hover': '220ms',
+        'surface-enter': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .grain-overlay {
+      background-image: radial-gradient(rgba(251, 246, 233, 0.06) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+    .glass-panel {
+      background: rgba(24, 54, 37, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(242, 179, 61, 0.25);
+    }
+    .cream-shadow {
+      box-shadow: 0 18px 44px -12px rgba(15, 46, 29, 0.12);
+    }
+    @keyframes leafFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(6deg); }
+    }
+    .leaf-float {
+      animation: leafFloat 5.5s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .leaf-float { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-warm-cream text-on-warm-cream font-body antialiased selection:bg-harvest-gold selection:text-on-harvest-gold">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Consistent Navbar -->
+    <header class="sticky top-0 z-40 bg-forest-green/95 backdrop-blur-md border-b border-dark-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="../home-mandi-overview/HomeMandiOverview.html" class="flex items-center gap-gutter-sm group">
+          <span class="w-10 h-10 rounded-xl bg-harvest-gold text-on-harvest-gold flex items-center justify-center shadow-sm transition-transform duration-state-change group-hover:scale-105">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">agriculture</span>
+          </span>
+          <span class="flex flex-col">
+            <span class="font-headline text-title-lg text-on-forest-green leading-none" data-design-text-token="title-lg">Krishi Mandi</span>
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Bharat Agri-Market</span>
+          </span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-gutter-xl" aria-label="Primary Navigation">
+          <a href="../home-mandi-overview/HomeMandiOverview.html#dashboard" class="font-label text-label-lg text-on-forest-green/85 hover:text-harvest-gold transition-colors duration-state-change pb-1" data-design-text-token="label-lg">Dashboard</a>
+          <a href="../home-mandi-overview/HomeMandiOverview.html#trends" class="font-label text-label-lg text-on-forest-green/85 hover:text-harvest-gold transition-colors duration-state-change pb-1" data-design-text-token="label-lg">Trends</a>
+          <a href="../home-mandi-overview/HomeMandiOverview.html#insights" class="font-label text-label-lg text-on-forest-green/85 hover:text-harvest-gold transition-colors duration-state-change pb-1" data-design-text-token="label-lg">Insights</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../home-mandi-overview/HomeMandiOverview.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-forest-surface-glass text-on-forest-green border border-harvest-gold/40 font-label text-label-lg hover:border-harvest-gold transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">Back to Mandis</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Split Auth Stage -->
+    <main class="flex-1 flex items-center justify-center px-gutter-md md:px-page-margin py-gutter-xl relative overflow-hidden">
+      <!-- Subtle Floating Leaf Shapes -->
+      <span aria-hidden="true" class="leaf-float hidden md:flex absolute top-12 left-8 text-leaf-green/20 pointer-events-none select-none">
+        <span class="material-symbols-outlined text-display-lg">eco</span>
+      </span>
+      <span aria-hidden="true" class="leaf-float hidden md:flex absolute bottom-14 right-10 text-harvest-gold/30 pointer-events-none select-none">
+        <span class="material-symbols-outlined text-display-md">spa</span>
+      </span>
+
+      <div class="w-full max-w-5xl rounded-2xl overflow-hidden bg-warm-cream border border-light-outline-variant/50 cream-shadow grid grid-cols-1 lg:grid-cols-12 relative z-10">
+
+        <!-- Left Visual Panel: Illustrated Farm Scene on Deep Green + Quote -->
+        <aside class="lg:col-span-5 bg-forest-green text-on-forest-green p-gutter-lg md:p-gutter-xl flex flex-col justify-between gap-gutter-lg grain-overlay relative overflow-hidden">
+          <span aria-hidden="true" class="leaf-float absolute -top-4 -right-4 text-harvest-gold/15 pointer-events-none">
+            <span class="material-symbols-outlined text-display-lg">eco</span>
+          </span>
+
+          <div class="flex flex-col gap-gutter-md relative z-10">
+            <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full glass-panel font-label text-label-sm text-harvest-gold" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+              Krishi Mandi • Kisan Account
+            </span>
+            <h1 class="font-headline text-display-md-mobile md:text-headline-lg text-on-forest-green text-balance" data-design-text-token="headline-lg">
+              Every harvest deserves the <span class="text-harvest-gold">fairest mandi price</span>.
+            </h1>
+          </div>
+
+          <div class="rounded-2xl overflow-hidden border border-harvest-gold/25 bg-dark-surface-container-low relative z-10">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAgiKYUS-yLc_rf2FhncNY4e8rolr4bHMLo4zYfBben1tpMrsvzh8lKPTC6rmV6BZqFKqxTiDjGgDI1YUH2AzD0QSQFTjsDK1ftVyc6LJSq16JP7rwfkFAPeYvR8ifnhnu7GeGPjjY-bK-bk3ho7p0PJFKWQ2y6tBJV5QMhNB0UeinA7mzk7SuCYJqZ9TNxzYNYrBPJjft4KyBY8YWoy5h4khbBASKypj5r59SL7m5DY1f3fdkHUJsGiw" alt="Illustrated farm harvest basket with golden grain, onions, and green leaves on deep green" class="w-full h-56 object-cover">
+          </div>
+
+          <!-- Farmer Quote -->
+          <blockquote class="glass-panel rounded-xl p-gutter-md flex flex-col gap-gutter-sm relative z-10">
+            <p class="font-body text-body-md text-on-forest-green text-pretty" data-design-text-token="body-md">
+              &#34;When farmers know the real mandi rate before leaving the village, every quintal earns its true worth.&#34;
+            </p>
+            <footer class="flex items-center gap-gutter-sm">
+              <span class="w-8 h-8 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-sm flex items-center justify-center shrink-0">RP</span>
+              <div>
+                <p class="font-label text-label-sm text-harvest-gold" data-design-text-token="label-sm">Ramesh Patidar</p>
+                <p class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Wheat Farmer • Sehore, MP</p>
+              </div>
+            </footer>
+          </blockquote>
+        </aside>
+
+        <!-- Right Form Panel: Cream Card with Login & Sign up Tabs -->
+        <section class="lg:col-span-7 p-gutter-lg md:p-gutter-xl flex flex-col justify-center gap-gutter-md bg-light-surface-container-low">
+          <!-- Mode Switcher Tabs -->
+          <div class="flex items-center gap-gutter-xs p-1 rounded-full bg-light-surface-container-high self-start" role="tablist" aria-label="Authentication mode">
+            <button id="tab-login" type="button" role="tab" aria-selected="true" class="px-gutter-lg py-2 rounded-full bg-forest-green text-on-forest-green font-label text-label-lg transition-colors duration-state-change">Login</button>
+            <button id="tab-signup" type="button" role="tab" aria-selected="false" class="px-gutter-lg py-2 rounded-full text-light-on-surface-variant font-label text-label-lg hover:text-forest-green transition-colors duration-state-change">Sign up</button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="form-login" class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault();">
+            <div>
+              <h2 class="font-headline text-headline-md text-forest-green" data-design-text-token="headline-md">Welcome back</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">Sign in to check your saved mandis and AI selling alerts.</p>
+            </div>
+
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-forest-green">Email</span>
+              <div class="relative flex items-center">
+                <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-light-on-surface-variant">mail</span>
+                <input type="email" placeholder="ramesh.patidar@kisan.in" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-2.5 text-body-md text-on-warm-cream placeholder:text-light-outline focus:border-forest-green focus:ring-2 focus:ring-harvest-gold/50">
+              </div>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs w-full">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-forest-green">Password</span>
+                <a href="#forgot" class="font-label text-label-sm text-light-secondary hover:underline" data-design-text-token="label-sm">Forgot password?</a>
+              </div>
+              <div class="relative flex items-center">
+                <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-light-on-surface-variant">lock</span>
+                <input id="login-password" type="password" placeholder="Enter your password" autocomplete="current-password" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-10 py-2.5 text-body-md text-on-warm-cream placeholder:text-light-outline focus:border-forest-green focus:ring-2 focus:ring-harvest-gold/50">
+                <button type="button" data-toggle-target="login-password" aria-label="Show or hide password" class="toggle-pw-btn absolute right-3 text-light-on-surface-variant hover:text-forest-green">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </label>
+
+            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-lg shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 mt-gutter-xs">
+              <span data-design-text-token="label-lg">Login to Krishi Mandi</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </button>
+          </form>
+
+          <!-- Sign up Form (hidden by default) -->
+          <form id="form-signup" class="hidden flex flex-col gap-gutter-md" onsubmit="event.preventDefault();">
+            <div>
+              <h2 class="font-headline text-headline-md text-forest-green" data-design-text-token="headline-md">Create your account</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">Join 4.8 lakh+ farmers tracking live mandi rates.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs w-full">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-forest-green">Full name</span>
+                <input type="text" placeholder="e.g. Rajesh Patel" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2.5 text-body-md text-on-warm-cream placeholder:text-light-outline focus:border-forest-green focus:ring-2 focus:ring-harvest-gold/50">
+              </label>
+
+              <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-forest-green">Email</span>
+                <div class="relative flex items-center">
+                  <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-light-on-surface-variant">mail</span>
+                  <input type="email" placeholder="you@kisan.in" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-2.5 text-body-md text-on-warm-cream placeholder:text-light-outline focus:border-forest-green focus:ring-2 focus:ring-harvest-gold/50">
+                </div>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs w-full">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-forest-green">Password</span>
+                <div class="relative flex items-center">
+                  <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-light-on-surface-variant">lock</span>
+                  <input id="signup-password" type="password" placeholder="Create password" autocomplete="new-password" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-10 py-2.5 text-body-md text-on-warm-cream placeholder:text-light-outline focus:border-forest-green focus:ring-2 focus:ring-harvest-gold/50">
+                  <button type="button" data-toggle-target="signup-password" aria-label="Show or hide password" class="toggle-pw-btn absolute right-3 text-light-on-surface-variant hover:text-forest-green">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs w-full">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-forest-green">Confirm password</span>
+                <div class="relative flex items-center">
+                  <span aria-hidden="true" class="material-symbols-outlined absolute left-3 text-light-on-surface-variant">lock_reset</span>
+                  <input id="signup-confirm" type="password" placeholder="Repeat password" autocomplete="new-password" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-10 py-2.5 text-body-md text-on-warm-cream placeholder:text-light-outline focus:border-forest-green focus:ring-2 focus:ring-harvest-gold/50">
+                  <button type="button" data-toggle-target="signup-confirm" aria-label="Show or hide confirm password" class="toggle-pw-btn absolute right-3 text-light-on-surface-variant hover:text-forest-green">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </label>
+            </div>
+
+            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-lg shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 mt-gutter-xs">
+              <span data-design-text-token="label-lg">Create Account</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+            </button>
+          </form>
+
+          <!-- Divider + Google-style Secondary Button -->
+          <div class="flex items-center gap-gutter-sm">
+            <span class="flex-1 h-px bg-light-outline-variant/60"></span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">or continue with</span>
+            <span class="flex-1 h-px bg-light-outline-variant/60"></span>
+          </div>
+
+          <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-on-warm-cream font-label text-label-lg shadow-sm hover:bg-light-surface-container transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"></path>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"></path>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"></path>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Continue with Google</span>
+          </button>
+
+          <!-- Small Link Text -->
+          <p class="font-label text-label-sm text-light-on-surface-variant text-center pt-gutter-xs" data-design-text-token="label-sm">
+            By continuing, you agree to Krishi Mandi&#39;s <a href="#terms" class="text-forest-green underline">Terms</a> and <a href="#privacy" class="text-forest-green underline">Privacy Policy</a>.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <!-- Consistent Footer -->
+    <footer class="bg-forest-green text-on-forest-green border-t border-dark-outline-variant/60 mt-auto">
+      <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <p class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">© 2026 Krishi Mandi India • Built for Bharat Farmers</p>
+        <div class="flex items-center gap-gutter-lg font-label text-label-sm text-dark-on-surface-variant">
+          <a href="../home-mandi-overview/HomeMandiOverview.html" class="hover:text-harvest-gold transition-colors">Home</a>
+          <a href="../home-mandi-overview/HomeMandiOverview.html#trends" class="hover:text-harvest-gold transition-colors">Trends</a>
+          <a href="../home-mandi-overview/HomeMandiOverview.html#insights" class="hover:text-harvest-gold transition-colors">Insights</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var tabLogin = document.getElementById('tab-login');
+      var tabSignup = document.getElementById('tab-signup');
+      var formLogin = document.getElementById('form-login');
+      var formSignup = document.getElementById('form-signup');
+
+      function activate(mode) {
+        if (mode === 'login') {
+          tabLogin.classList.add('bg-forest-green', 'text-on-forest-green');
+          tabLogin.classList.remove('text-light-on-surface-variant');
+          tabSignup.classList.remove('bg-forest-green', 'text-on-forest-green');
+          tabSignup.classList.add('text-light-on-surface-variant');
+          formLogin.classList.remove('hidden');
+          formSignup.classList.add('hidden');
+        } else {
+          tabSignup.classList.add('bg-forest-green', 'text-on-forest-green');
+          tabSignup.classList.remove('text-light-on-surface-variant');
+          tabLogin.classList.remove('bg-forest-green', 'text-on-forest-green');
+          tabLogin.classList.add('text-light-on-surface-variant');
+          formSignup.classList.remove('hidden');
+          formLogin.classList.add('hidden');
+        }
+      }
+
+      if (tabLogin && tabSignup) {
+        tabLogin.addEventListener('click', function () { activate('login'); });
+        tabSignup.addEventListener('click', function () { activate('signup'); });
+      }
+
+      document.querySelectorAll('.toggle-pw-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-toggle-target');
+          var input = document.getElementById(targetId);
+          var icon = btn.querySelector('.material-symbols-outlined');
+          if (!input) return;
+          if (input.type === 'password') {
+            input.type = 'text';
+            if (icon) icon.textContent = 'visibility_off';
+          } else {
+            input.type = 'password';
+            if (icon) icon.textContent = 'visibility';
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

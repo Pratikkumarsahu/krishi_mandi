@@ -1,0 +1,132 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, Menu, Sprout, User, X } from "lucide-react";
+
+const NAV_LINKS = [
+  { href: "/overview", label: "Live Mandis" },
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/trends", label: "Trends" },
+  { href: "/insights", label: "Insights" },
+];
+
+export function Navbar() {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const isAuthPage = pathname === "/auth" || pathname.startsWith("/auth/");
+
+  return (
+    <header className="sticky top-0 z-40 bg-forest-green/95 backdrop-blur-md border-b border-dark-outline-variant/60">
+      <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <Link
+          href="/"
+          className="flex items-center gap-gutter-sm group"
+          onClick={() => setMobileOpen(false)}
+        >
+          <span className="w-10 h-10 rounded-xl bg-harvest-gold text-on-harvest-gold flex items-center justify-center shadow-sm transition-transform duration-state-change ease-state-change group-hover:scale-105">
+            <Sprout className="w-5 h-5" aria-hidden="true" />
+          </span>
+          <span className="flex flex-col">
+            <span className="font-headline text-title-lg text-on-forest-green leading-none">
+              Krishi Mandi
+            </span>
+            <span className="font-label text-label-sm text-dark-on-surface-variant">
+              Bharat Agri-Market
+            </span>
+          </span>
+        </Link>
+
+        <nav className="hidden md:flex items-center gap-gutter-xl" aria-label="Primary Navigation">
+          {NAV_LINKS.map((link) => {
+            const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`font-label text-label-lg pb-1 transition-colors duration-state-change ease-state-change ${
+                  isActive
+                    ? "text-harvest-gold border-b-2 border-harvest-gold"
+                    : "text-on-forest-green/85 hover:text-harvest-gold"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-gutter-sm">
+          {isAuthPage ? (
+            <Link
+              href="/overview"
+              className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-forest-surface-glass text-on-forest-green border border-harvest-gold/40 font-label text-label-lg hover:border-harvest-gold transition-colors duration-state-change shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>Back to Mandis</span>
+            </Link>
+          ) : (
+            <Link
+              href="/auth"
+              className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-lg shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 shrink-0"
+            >
+              <User className="w-4 h-4" aria-hidden="true" />
+              <span>Login</span>
+            </Link>
+          )}
+
+          <button
+            type="button"
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant transition-colors duration-state-change hover:border-harvest-gold"
+          >
+            {mobileOpen ? (
+              <X className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      <AnimatePresence initial={false}>
+        {mobileOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+            className="overflow-hidden md:hidden border-t border-dark-outline-variant/50 bg-forest-green"
+          >
+            <nav
+              className="px-gutter-md pb-gutter-md pt-gutter-sm flex flex-col gap-gutter-sm"
+              aria-label="Mobile Navigation"
+            >
+              {NAV_LINKS.map((link) => {
+                const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`px-gutter-md py-2 rounded-lg font-label text-label-lg transition-colors duration-state-change ${
+                      isActive
+                        ? "bg-forest-surface-glass text-harvest-gold"
+                        : "text-on-forest-green hover:bg-forest-surface-glass/70"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
