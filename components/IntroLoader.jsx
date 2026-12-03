@@ -4,12 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
-const SESSION_KEY = "krishi_intro_seen";
 const DESIGN_EASE = [0.2, 0, 0, 1]; // DESIGN.md motion curve
 const EXIT_EASE = [0.42, 0, 0.58, 1]; // ease-in-out curve for exit panels
 
 /**
- * Full-screen intro preloader shown once per browser session on the landing page ("/").
+ * Full-screen intro preloader shown on every fresh load/refresh of the landing page ("/").
  * - Draws a harvest-gold wheat sprout SVG + popping leaf-green leaves.
  * - Reveals the Fraunces "Krishi Mandi" title and DM Sans "Bharat Agri-Market" tagline.
  * - Fills a bottom harvest-gold progress bar (scaleX) and JetBrains Mono percentage counter.
@@ -19,7 +18,7 @@ export function IntroLoader() {
   const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
 
-  // "checking" blocks first-frame flash before reading sessionStorage on "/"
+  // "checking" blocks first-frame flash before deciding whether to play on "/"
   const [phase, setPhase] = useState(pathname === "/" ? "checking" : "done");
   const [percent, setPercent] = useState(0);
   const exitStartedRef = useRef(false);
@@ -30,12 +29,6 @@ export function IntroLoader() {
     if (exitStartedRef.current) return;
     exitStartedRef.current = true;
 
-    try {
-      sessionStorage.setItem(SESSION_KEY, "true");
-    } catch {
-      // Ignore storage restrictions in private browsing modes
-    }
-
     if (typeof window !== "undefined") {
       window.__krishiIntroExited = true;
       window.dispatchEvent(new Event("krishi-intro-exit"));
@@ -45,25 +38,18 @@ export function IntroLoader() {
     setPhase("exiting");
   }, []);
 
-  // Decide on mount whether to play the intro on "/" or skip immediately
+  // Decide on mount whether to play the intro on "/" or skip on subsequent client navigations
   useEffect(() => {
     if (pathname !== "/") {
       const id = requestAnimationFrame(() => setPhase("done"));
       return () => cancelAnimationFrame(id);
     }
 
-    let alreadySeen = false;
-    try {
-      alreadySeen = sessionStorage.getItem(SESSION_KEY) === "true";
-    } catch {
-      alreadySeen = false;
-    }
+    const alreadyPlayedThisLoad =
+      typeof window !== "undefined" && Boolean(window.__krishiIntroExited);
 
-    if (alreadySeen) {
-      if (typeof window !== "undefined") {
-        window.__krishiIntroExited = true;
-        window.dispatchEvent(new Event("krishi-intro-exit"));
-      }
+    if (alreadyPlayedThisLoad) {
+      window.dispatchEvent(new Event("krishi-intro-exit"));
       const id = requestAnimationFrame(() => setPhase("done"));
       return () => cancelAnimationFrame(id);
     }

@@ -17,7 +17,7 @@ export function MotionProvider({ children }) {
 
 /**
  * Scroll-reveal surface wrapper.
- * On the landing page ("/") first session load, holds entrance until IntroLoader begins exiting
+ * On the landing page ("/") initial load/refresh, holds entrance until IntroLoader begins exiting
  * so hero entrance animations start right as the preloader opens, while children mount immediately.
  */
 export function SurfaceReveal({ children, className, delay = 0, y = 14 }) {
@@ -33,14 +33,7 @@ export function SurfaceReveal({ children, className, delay = 0, y = 14 }) {
       return () => cancelAnimationFrame(id);
     }
 
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem("krishi_intro_seen") === "true";
-    } catch {
-      seen = false;
-    }
-
-    if (seen || window.__krishiIntroExited || prefersReducedMotion) {
+    if (window.__krishiIntroExited || prefersReducedMotion) {
       const id = requestAnimationFrame(() => setIntroReady(true));
       return () => cancelAnimationFrame(id);
     }
