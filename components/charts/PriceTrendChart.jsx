@@ -15,15 +15,9 @@ import {
 } from "recharts";
 import { Card } from "@/components/ui/card";
 import { NumberTicker } from "@/components/ui/number-ticker";
+import { useTranslation } from "@/components/LanguageProvider";
 
-function formatShortDate(isoDate) {
-  if (!isoDate) return "";
-  const dt = new Date(`${isoDate}T00:00:00Z`);
-  if (Number.isNaN(dt.getTime())) return isoDate;
-  return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
-}
-
-function CustomTooltip({ active, payload, label }) {
+function CustomTooltip({ active, payload, label, t }) {
   if (!active || !payload || payload.length === 0) return null;
   const histPoint = payload.find((p) => p.dataKey === "historical");
   const forecastPoint = payload.find((p) => p.dataKey === "forecast");
@@ -31,13 +25,14 @@ function CustomTooltip({ active, payload, label }) {
   const isForecast = !histPoint && Boolean(forecastPoint);
 
   return (
-    <div className="rounded-xl bg-forest-green text-on-forest-green px-3 py-2 shadow-lg border border-harvest-gold/30">
+    <div className="rounded-xl bg-forest-green text-on-forest-green px-3 py-2 shadow-lg border border-harvest-gold/30 max-w-52">
       <p className="font-label text-label-sm text-dark-on-surface-variant">{label}</p>
       <p className="font-mono text-mono-md text-harvest-gold tabular-nums">
-        ₹{Number(value).toLocaleString("en-IN")}/qtl
+        ₹{Number(value).toLocaleString("en-IN")}
+        {t("common.perQtl")}
       </p>
       <p className="font-label text-label-sm text-dark-secondary">
-        {isForecast ? "Linear Forecast" : "Mandi Modal"}
+        {isForecast ? t("trends.tooltipForecast") : t("trends.tooltipModal")}
       </p>
     </div>
   );
@@ -53,6 +48,7 @@ export function PriceTrendChart({
   isLoading = false,
   error = "",
 }) {
+  const { t, formatDate } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
 
   // Combine historical points with real linear-regression forecast points
@@ -64,7 +60,7 @@ export function PriceTrendChart({
     const mapped = series.map((pt, index) => {
       const isLast = index === series.length - 1;
       return {
-        label: formatShortDate(pt.date),
+        label: formatDate(pt.date, { day: "numeric", month: "short", timeZone: "UTC" }),
         historical: pt.modalPrice,
         forecast: isLast ? pt.modalPrice : undefined,
       };
@@ -78,7 +74,7 @@ export function PriceTrendChart({
       const selected = checkpoints.length > 0 ? checkpoints : forecastPoints.slice(0, 4);
       selected.forEach((pt) => {
         mapped.push({
-          label: `+${pt.dayOffset}d`,
+          label: t("trends.forecastDayOffset", { days: pt.dayOffset }),
           forecast: pt.predictedPrice,
         });
       });
@@ -98,10 +94,11 @@ export function PriceTrendChart({
         Math.ceil((maxVal + pad) / 50) * 50,
       ],
     };
-  }, [series, forecastPoints]);
+  }, [series, forecastPoints, formatDate, t]);
 
   const changePercent = stats?.changePercent ?? 0;
   const isPositiveChange = changePercent >= 0;
+  const qtlSuffix = t("common.perQtl");
 
   return (
     <div className="flex flex-col gap-gutter-lg">
@@ -109,24 +106,24 @@ export function PriceTrendChart({
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
           <div>
             <h2 className="font-headline text-headline-md text-forest-green">
-              Historical &amp; Forecast Rate
+              {t("trends.chartTitle")}
             </h2>
             <div className="flex flex-wrap items-center gap-gutter-md mt-1">
               <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-forest-green">
-                <span className="w-3 h-0.5 bg-leaf-green inline-block" />
-                Historical
+                <span className="w-3 h-0.5 bg-leaf-green inline-block shrink-0" />
+                {t("trends.legendHistorical")}
               </span>
               <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-light-tertiary">
-                <span className="w-3 h-0.5 border-b-2 border-dashed border-harvest-gold inline-block" />
-                Trend Forecast (+30d)
+                <span className="w-3 h-0.5 border-b-2 border-dashed border-harvest-gold inline-block shrink-0" />
+                {t("trends.legendForecast")}
               </span>
             </div>
           </div>
 
           <div
-            className="inline-flex items-center gap-gutter-xs p-1 rounded-full bg-light-surface-container-low self-start"
+            className="inline-flex flex-wrap items-center gap-gutter-xs p-1 rounded-full bg-light-surface-container-low self-start"
             role="tablist"
-            aria-label="Timeframe"
+            aria-label={t("trends.timeframeAria")}
           >
             {[30, 90, 180].map((d) => {
               const selected = days === d;
@@ -143,7 +140,7 @@ export function PriceTrendChart({
                       : "text-light-on-surface-variant hover:text-forest-green"
                   }`}
                 >
-                  {d}d
+                  {t("trends.daysOption", { days: d })}
                 </button>
               );
             })}
@@ -160,7 +157,7 @@ export function PriceTrendChart({
             </div>
           ) : !found || chartData.length === 0 ? (
             <p className="font-body text-body-md text-light-on-surface-variant text-center px-gutter-md">
-              No prices found for this crop in your area
+              {t("common.noPricesFound")}
             </p>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
@@ -179,7 +176,7 @@ export function PriceTrendChart({
                 <XAxis
                   dataKey="label"
                   minTickGap={24}
-                  tick={{ fill: "#424843", fontSize: 11, fontFamily: "var(--font-dm-sans)" }}
+                  tick={{ fill: "#424843", fontSize: 11, fontFamily: "var(--font-active-sans)" }}
                   axisLine={{ stroke: "#C2C8C1" }}
                   tickLine={false}
                 />
@@ -191,7 +188,7 @@ export function PriceTrendChart({
                   tickLine={false}
                   width={64}
                 />
-                <Tooltip content={<CustomTooltip />} />
+                <Tooltip content={<CustomTooltip t={t} />} />
                 <Area
                   type="monotone"
                   dataKey="historical"
@@ -224,47 +221,55 @@ export function PriceTrendChart({
 
       {/* Below Chart: 4 Stat Chips (Highest, Lowest, Average, Change %) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md items-stretch">
-        <div className="rounded-2xl bg-light-surface-container-lowest p-gutter-md border border-light-outline-variant/40 cream-shadow flex flex-col gap-1">
-          <span className="font-label text-label-sm text-light-on-surface-variant">Highest</span>
+        <div className="rounded-2xl bg-light-surface-container-lowest p-gutter-md border border-light-outline-variant/40 cream-shadow flex flex-col gap-1 min-w-0">
+          <span className="font-label text-label-sm text-light-on-surface-variant">
+            {t("trends.statHighest")}
+          </span>
           {isLoading ? (
             <div className="h-7 w-24 rounded bg-light-surface-container animate-pulse" />
           ) : stats ? (
-            <p className="font-mono text-mono-lg text-forest-green">
-              <NumberTicker value={stats.highest} prefix="₹" suffix="/qtl" />
+            <p className="font-mono text-mono-lg text-forest-green break-words">
+              <NumberTicker value={stats.highest} prefix="₹" suffix={qtlSuffix} />
             </p>
           ) : (
             <p className="font-mono text-mono-lg text-light-on-surface-variant tabular-nums">—</p>
           )}
         </div>
 
-        <div className="rounded-2xl bg-light-surface-container-lowest p-gutter-md border border-light-outline-variant/40 cream-shadow flex flex-col gap-1">
-          <span className="font-label text-label-sm text-light-on-surface-variant">Lowest</span>
+        <div className="rounded-2xl bg-light-surface-container-lowest p-gutter-md border border-light-outline-variant/40 cream-shadow flex flex-col gap-1 min-w-0">
+          <span className="font-label text-label-sm text-light-on-surface-variant">
+            {t("trends.statLowest")}
+          </span>
           {isLoading ? (
             <div className="h-7 w-24 rounded bg-light-surface-container animate-pulse" />
           ) : stats ? (
-            <p className="font-mono text-mono-lg text-forest-green">
-              <NumberTicker value={stats.lowest} prefix="₹" suffix="/qtl" />
+            <p className="font-mono text-mono-lg text-forest-green break-words">
+              <NumberTicker value={stats.lowest} prefix="₹" suffix={qtlSuffix} />
             </p>
           ) : (
             <p className="font-mono text-mono-lg text-light-on-surface-variant tabular-nums">—</p>
           )}
         </div>
 
-        <div className="rounded-2xl bg-light-surface-container-lowest p-gutter-md border border-light-outline-variant/40 cream-shadow flex flex-col gap-1">
-          <span className="font-label text-label-sm text-light-on-surface-variant">Average</span>
+        <div className="rounded-2xl bg-light-surface-container-lowest p-gutter-md border border-light-outline-variant/40 cream-shadow flex flex-col gap-1 min-w-0">
+          <span className="font-label text-label-sm text-light-on-surface-variant">
+            {t("trends.statAverage")}
+          </span>
           {isLoading ? (
             <div className="h-7 w-24 rounded bg-light-surface-container animate-pulse" />
           ) : stats ? (
-            <p className="font-mono text-mono-lg text-forest-green">
-              <NumberTicker value={stats.average} prefix="₹" suffix="/qtl" />
+            <p className="font-mono text-mono-lg text-forest-green break-words">
+              <NumberTicker value={stats.average} prefix="₹" suffix={qtlSuffix} />
             </p>
           ) : (
             <p className="font-mono text-mono-lg text-light-on-surface-variant tabular-nums">—</p>
           )}
         </div>
 
-        <div className="rounded-2xl bg-light-surface-container-lowest p-gutter-md border border-light-outline-variant/40 cream-shadow flex flex-col gap-1">
-          <span className="font-label text-label-sm text-light-on-surface-variant">Change %</span>
+        <div className="rounded-2xl bg-light-surface-container-lowest p-gutter-md border border-light-outline-variant/40 cream-shadow flex flex-col gap-1 min-w-0">
+          <span className="font-label text-label-sm text-light-on-surface-variant">
+            {t("trends.statChange")}
+          </span>
           {isLoading ? (
             <div className="h-7 w-20 rounded bg-light-surface-container animate-pulse" />
           ) : stats ? (

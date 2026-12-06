@@ -5,17 +5,20 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, LogOut, Menu, Sprout, User, X } from "lucide-react";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useTranslation } from "@/components/LanguageProvider";
 
 const NAV_LINKS = [
-  { href: "/overview", label: "Live Mandis" },
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/trends", label: "Trends" },
-  { href: "/insights", label: "Insights" },
+  { href: "/overview", key: "navbar.liveMandis" },
+  { href: "/dashboard", key: "navbar.dashboard" },
+  { href: "/trends", key: "navbar.trends" },
+  { href: "/insights", key: "navbar.insights" },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const { t } = useTranslation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -80,26 +83,29 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-forest-green/95 backdrop-blur-md border-b border-dark-outline-variant/60">
-      <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-sm md:py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm md:gap-gutter-md">
         <Link
           href="/"
-          className="flex items-center gap-gutter-sm group"
+          className="flex items-center gap-gutter-sm group min-w-0"
           onClick={() => setMobileOpen(false)}
         >
-          <span className="w-10 h-10 rounded-xl bg-harvest-gold text-on-harvest-gold flex items-center justify-center shadow-sm transition-transform duration-state-change ease-state-change group-hover:scale-105">
+          <span className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-harvest-gold text-on-harvest-gold flex items-center justify-center shadow-sm transition-transform duration-state-change ease-state-change group-hover:scale-105 shrink-0">
             <Sprout className="w-5 h-5" aria-hidden="true" />
           </span>
-          <span className="flex flex-col">
-            <span className="font-headline text-title-lg text-on-forest-green leading-none">
-              Krishi Mandi
+          <span className="flex flex-col min-w-0">
+            <span className="font-headline text-title-md md:text-title-lg text-on-forest-green leading-tight">
+              {t("common.brandName")}
             </span>
-            <span className="font-label text-label-sm text-dark-on-surface-variant">
-              Bharat Agri-Market
+            <span className="font-label text-label-sm text-dark-on-surface-variant hidden sm:block">
+              {t("common.brandTagline")}
             </span>
           </span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-gutter-xl" aria-label="Primary Navigation">
+        <nav
+          className="hidden md:flex flex-wrap items-center justify-center gap-gutter-md lg:gap-gutter-xl"
+          aria-label={t("navbar.primaryAria")}
+        >
           {NAV_LINKS.map((link) => {
             const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
@@ -112,53 +118,56 @@ export function Navbar() {
                     : "text-on-forest-green/85 hover:text-harvest-gold"
                 }`}
               >
-                {link.label}
+                {t(link.key)}
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-gutter-sm">
+        <div className="flex items-center gap-gutter-xs sm:gap-gutter-sm">
+          <LanguageSwitcher variant="dropdown" className="sm:hidden" />
+          <LanguageSwitcher variant="segmented" className="hidden sm:inline-flex" />
+
           {user ? (
             <div className="flex items-center gap-gutter-sm">
-              <span className="hidden sm:inline-flex items-center gap-gutter-xs px-3.5 py-2 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant font-label text-label-lg">
-                <User className="w-4 h-4 text-harvest-gold" aria-hidden="true" />
-                <span className="max-w-32 truncate">{user.name}</span>
+              <span className="hidden xl:inline-flex items-center gap-gutter-xs px-3.5 py-2 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant font-label text-label-lg">
+                <User className="w-4 h-4 text-harvest-gold shrink-0" aria-hidden="true" />
+                <span className="max-w-36 truncate">{user.name}</span>
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-lg shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 disabled:opacity-60 shrink-0"
+                className="inline-flex items-center justify-center gap-gutter-xs px-3.5 sm:px-gutter-lg py-2 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-sm sm:text-label-lg shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 disabled:opacity-60"
               >
-                <LogOut className="w-4 h-4" aria-hidden="true" />
-                <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
+                <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{isLoggingOut ? t("navbar.loggingOut") : t("navbar.logout")}</span>
               </button>
             </div>
           ) : isAuthPage ? (
             <Link
               href="/overview"
-              className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-forest-surface-glass text-on-forest-green border border-harvest-gold/40 font-label text-label-lg hover:border-harvest-gold transition-colors duration-state-change shrink-0"
+              className="inline-flex items-center justify-center gap-gutter-xs px-3 sm:px-gutter-lg py-2 rounded-full bg-forest-surface-glass text-on-forest-green border border-harvest-gold/40 font-label text-label-sm sm:text-label-lg hover:border-harvest-gold transition-colors duration-state-change"
             >
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Back to Mandis</span>
+              <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t("navbar.backToMandis")}</span>
             </Link>
           ) : (
             <Link
               href="/auth"
-              className="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-lg shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 shrink-0"
+              className="inline-flex items-center justify-center gap-gutter-xs px-3.5 sm:px-gutter-lg py-2 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-sm sm:text-label-lg shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5"
             >
-              <User className="w-4 h-4" aria-hidden="true" />
-              <span>Login</span>
+              <User className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t("navbar.login")}</span>
             </Link>
           )}
 
           <button
             type="button"
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={mobileOpen ? t("navbar.closeMenu") : t("navbar.openMenu")}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant transition-colors duration-state-change hover:border-harvest-gold"
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant transition-colors duration-state-change hover:border-harvest-gold shrink-0"
           >
             {mobileOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -180,12 +189,12 @@ export function Navbar() {
           >
             <nav
               className="px-gutter-md pb-gutter-md pt-gutter-sm flex flex-col gap-gutter-sm"
-              aria-label="Mobile Navigation"
+              aria-label={t("navbar.mobileAria")}
             >
               {user && (
                 <div className="px-gutter-md py-2 rounded-lg bg-forest-surface-glass/60 text-harvest-gold font-label text-label-sm flex items-center gap-gutter-xs">
-                  <User className="w-4 h-4" aria-hidden="true" />
-                  <span>Signed in as {user.name}</span>
+                  <User className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{t("navbar.signedInAs", { name: user.name })}</span>
                 </div>
               )}
               {NAV_LINKS.map((link) => {
@@ -201,10 +210,17 @@ export function Navbar() {
                         : "text-on-forest-green hover:bg-forest-surface-glass/70"
                     }`}
                   >
-                    {link.label}
+                    {t(link.key)}
                   </Link>
                 );
               })}
+
+              <div className="pt-gutter-xs border-t border-dark-outline-variant/40 flex flex-col gap-1.5">
+                <span className="font-label text-label-sm text-dark-on-surface-variant px-1">
+                  {t("common.languageLabel")}
+                </span>
+                <LanguageSwitcher variant="segmented" showNativeNames className="w-full" />
+              </div>
             </nav>
           </motion.div>
         )}

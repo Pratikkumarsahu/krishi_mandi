@@ -20,33 +20,34 @@ import { StaggerGrid, StaggerItem, SurfaceReveal } from "@/components/ui/motion-
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { TiltCard } from "@/components/ui/tilt-card";
 import { HeroWheatStage } from "@/components/three/HeroWheatStage";
+import { useTranslation } from "@/components/LanguageProvider";
 
 const TICKER_ITEMS = [
-  { crop: "🌾 Wheat", price: "₹2,640", direction: "up", tone: "text-dark-secondary" },
-  { crop: "🍚 Rice (Basmati)", price: "₹4,180", direction: "up", tone: "text-dark-secondary" },
-  { crop: "☁️ Cotton", price: "₹7,320", direction: "down", tone: "text-soft-clay" },
-  { crop: "🌼 Mustard", price: "₹5,890", direction: "up", tone: "text-harvest-gold" },
+  { key: "landing.tickerWheat", price: "₹2,640", direction: "up", tone: "text-dark-secondary" },
+  { key: "landing.tickerRice", price: "₹4,180", direction: "up", tone: "text-dark-secondary" },
+  { key: "landing.tickerCotton", price: "₹7,320", direction: "down", tone: "text-soft-clay" },
+  { key: "landing.tickerMustard", price: "₹5,890", direction: "up", tone: "text-harvest-gold" },
 ];
 
 const STATS = [
   {
     value: 1240,
     suffix: "+",
-    label: "Mandis Covered",
+    labelKey: "landing.statMandis",
     icon: Store,
     iconBox: "bg-light-primary-container text-light-on-primary-container",
   },
   {
     value: 85,
     suffix: "+",
-    label: "Crops Tracked",
+    labelKey: "landing.statCrops",
     icon: Leaf,
     iconBox: "bg-light-tertiary-container text-light-on-tertiary-container",
   },
   {
     value: 480,
     suffix: "K+",
-    label: "Farmers Helped",
+    labelKey: "landing.statFarmers",
     icon: Users,
     iconBox: "bg-soft-clay-tint text-on-soft-clay",
   },
@@ -56,51 +57,50 @@ const STEPS = [
   {
     step: "1",
     badgeClass: "bg-forest-green text-harvest-gold",
-    title: "Pick your crop & district",
-    desc: "Select Wheat, Rice, Cotton, Mustard, or 80+ other crops and see every open mandi within your driving radius.",
+    titleKey: "landing.step1Title",
+    descKey: "landing.step1Desc",
   },
   {
     step: "2",
     badgeClass: "bg-forest-green text-harvest-gold",
-    title: "Compare rates & trends",
-    desc: "Check live modal prices against 14-day averages so you immediately spot which market is paying a fair premium.",
+    titleKey: "landing.step2Title",
+    descKey: "landing.step2Desc",
   },
   {
     step: "3",
     badgeClass: "bg-harvest-gold text-on-harvest-gold",
-    title: "Sell with AI confidence",
-    desc: "Follow clear sell-or-hold alerts backed by arrival volumes and weather, and lock in higher profit per quintal.",
+    titleKey: "landing.step3Title",
+    descKey: "landing.step3Desc",
   },
 ];
 
 const TESTIMONIALS = [
   {
-    quote:
-      '"I checked Sehore rates on Krishi Mandi before loading my trolley and earned ₹160 more per quintal on my Sharbati wheat."',
-    name: "Ramesh Patidar",
-    location: "Sehore, Madhya Pradesh",
-    badge: "🌾 Wheat",
+    quoteKey: "landing.t1Quote",
+    nameKey: "landing.t1Name",
+    locationKey: "landing.t1Location",
+    badgeKey: "landing.t1Badge",
     badgeVariant: "positive",
   },
   {
-    quote:
-      '"The AI hold alert told me Lasalgaon arrivals were dipping. Waiting four days gave me ₹280/qtl extra on my onion lot."',
-    name: "Suresh Deshmukh",
-    location: "Nashik, Maharashtra",
-    badge: "🧅 Onion",
+    quoteKey: "landing.t2Quote",
+    nameKey: "landing.t2Name",
+    locationKey: "landing.t2Location",
+    badgeKey: "landing.t2Badge",
     badgeVariant: "clay",
   },
   {
-    quote:
-      '"Simple numbers, big text, and zero confusion. Even my father checks mustard rates every morning at 7 AM."',
-    name: "Harpreet Singh",
-    location: "Karnal, Haryana",
-    badge: "🌼 Mustard",
+    quoteKey: "landing.t3Quote",
+    nameKey: "landing.t3Name",
+    locationKey: "landing.t3Location",
+    badgeKey: "landing.t3Badge",
     badgeVariant: "tertiary",
   },
 ];
 
 export default function LandingPage() {
+  const { t } = useTranslation();
+
   return (
     <div className="flex flex-col">
       {/* Dark Forest Green Hero */}
@@ -109,26 +109,26 @@ export default function LandingPage() {
 
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl md:py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center relative z-10">
           <SurfaceReveal className="lg:col-span-6 flex flex-col gap-gutter-lg">
-            <LiveDotBadge label="Trusted across 1,240+ Indian Mandis" />
+            <LiveDotBadge label={t("landing.liveDotBadge")} />
 
             <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-on-forest-green text-balance">
-              Know your price. <span className="text-harvest-gold">Grow your profit.</span>
+              {t("landing.heroTitleStart")}
+              <span className="text-harvest-gold">{t("landing.heroTitleHighlight")}</span>
             </h1>
 
             <p className="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
-              Check live mandi rates, spot 14-day price trends, compare nearby markets, and get
-              simple AI selling advice—all built for Indian farmers.
+              {t("landing.heroSubtitle")}
             </p>
 
             <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
               <Link href="/auth" className={buttonVariants({ variant: "harvest", size: "pill" })}>
-                <span>Get Started</span>
+                <span>{t("landing.getStarted")}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
 
               <Link href="/overview" className={buttonVariants({ variant: "glass", size: "pill" })}>
                 <BarChart3 className="w-4 h-4 text-harvest-gold" aria-hidden="true" />
-                <span>See Live Prices</span>
+                <span>{t("landing.seeLivePrices")}</span>
               </Link>
             </div>
           </SurfaceReveal>
@@ -141,18 +141,18 @@ export default function LandingPage() {
 
       {/* Live Price Ticker Strip */}
       <section
-        aria-label="Live Crop Price Ticker"
+        aria-label={t("landing.tickerAria")}
         className="bg-dark-surface-container-low text-on-forest-green border-y border-dark-outline-variant/60"
       >
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
           {TICKER_ITEMS.map((item) => (
             <div
-              key={item.crop}
-              className="flex items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-xl glass-panel"
+              key={item.key}
+              className="flex flex-wrap items-center justify-between gap-gutter-sm px-gutter-md py-2.5 rounded-xl glass-panel min-w-0"
             >
-              <span className="font-title text-title-md text-on-forest-green">{item.crop}</span>
+              <span className="font-title text-title-md text-on-forest-green">{t(item.key)}</span>
               <span
-                className={`inline-flex items-center gap-1 font-mono text-mono-md tabular-nums ${item.tone}`}
+                className={`inline-flex items-center gap-1 font-mono text-mono-md tabular-nums shrink-0 ${item.tone}`}
               >
                 {item.price}
                 {item.direction === "up" ? (
@@ -172,17 +172,17 @@ export default function LandingPage() {
           {STATS.map((stat) => {
             const Icon = stat.icon;
             return (
-              <StaggerItem key={stat.label}>
+              <StaggerItem key={stat.labelKey}>
                 <Card
                   variant="elevated"
                   className="flex-row items-center justify-between gap-gutter-md"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-mono text-display-md-mobile md:text-display-md text-forest-green">
                       <NumberTicker value={stat.value} suffix={stat.suffix} />
                     </p>
                     <p className="font-title text-title-md text-light-on-surface-variant">
-                      {stat.label}
+                      {t(stat.labelKey)}
                     </p>
                   </div>
                   <span
@@ -204,10 +204,10 @@ export default function LandingPage() {
       >
         <SurfaceReveal className="flex flex-col gap-gutter-xs max-w-2xl">
           <span className="font-label text-label-sm text-light-secondary uppercase">
-            Built for Every Harvest
+            {t("landing.featuresEyebrow")}
           </span>
           <h2 className="font-headline text-display-md-mobile md:text-display-md text-forest-green text-balance">
-            Four tools to sell at the right time &amp; place
+            {t("landing.featuresHeading")}
           </h2>
         </SurfaceReveal>
 
@@ -216,14 +216,15 @@ export default function LandingPage() {
           <TiltCard className="md:col-span-7 flex">
             <Card variant="interactive" className="w-full justify-between gap-gutter-lg">
               <div className="flex items-start justify-between gap-gutter-md">
-                <div className="flex flex-col gap-gutter-xs">
+                <div className="flex flex-col gap-gutter-xs min-w-0">
                   <Badge variant="positive" className="font-label">
-                    Real-time Feed
+                    {t("landing.f1Badge")}
                   </Badge>
-                  <h3 className="font-headline text-headline-md text-forest-green">Live Prices</h3>
+                  <h3 className="font-headline text-headline-md text-forest-green">
+                    {t("landing.f1Title")}
+                  </h3>
                   <p className="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty">
-                    See today&apos;s minimum, modal, and maximum quintal rates directly from APMC
-                    yards before middlemen quote you a price.
+                    {t("landing.f1Desc")}
                   </p>
                 </div>
                 <span className="w-12 h-12 rounded-2xl bg-harvest-gold text-on-harvest-gold flex items-center justify-center shrink-0">
@@ -232,16 +233,20 @@ export default function LandingPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md bg-light-surface-container-low rounded-xl p-gutter-md">
-                <div className="flex items-center justify-between">
-                  <span className="font-title text-title-md text-forest-green">🌾 Wheat</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-title text-title-md text-forest-green">
+                    {t("landing.f1Wheat")}
+                  </span>
                   <span className="font-mono text-mono-md text-forest-green tabular-nums">
-                    ₹2,640/qtl
+                    ₹2,640{t("common.perQtl")}
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="font-title text-title-md text-forest-green">🌼 Mustard</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-title text-title-md text-forest-green">
+                    {t("landing.f1Mustard")}
+                  </span>
                   <span className="font-mono text-mono-md text-forest-green tabular-nums">
-                    ₹5,890/qtl
+                    ₹5,890{t("common.perQtl")}
                   </span>
                 </div>
               </div>
@@ -252,13 +257,15 @@ export default function LandingPage() {
           <TiltCard className="md:col-span-5 flex">
             <Card variant="interactive" className="w-full justify-between gap-gutter-lg">
               <div className="flex items-start justify-between gap-gutter-md">
-                <div className="flex flex-col gap-gutter-xs">
+                <div className="flex flex-col gap-gutter-xs min-w-0">
                   <Badge variant="clay" className="font-label">
-                    14-Day History
+                    {t("landing.f2Badge")}
                   </Badge>
-                  <h3 className="font-headline text-headline-md text-forest-green">Price Trends</h3>
+                  <h3 className="font-headline text-headline-md text-forest-green">
+                    {t("landing.f2Title")}
+                  </h3>
                   <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-                    Spot rising demand early with simple 7-day and 30-day price movement charts.
+                    {t("landing.f2Desc")}
                   </p>
                 </div>
                 <span className="w-12 h-12 rounded-2xl bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
@@ -280,16 +287,15 @@ export default function LandingPage() {
           <TiltCard className="md:col-span-5 flex">
             <Card variant="interactive" className="w-full justify-between gap-gutter-lg">
               <div className="flex items-start justify-between gap-gutter-md">
-                <div className="flex flex-col gap-gutter-xs">
+                <div className="flex flex-col gap-gutter-xs min-w-0">
                   <Badge variant="tertiary" className="font-label">
-                    Distance &amp; Gate Hours
+                    {t("landing.f3Badge")}
                   </Badge>
                   <h3 className="font-headline text-headline-md text-forest-green">
-                    Nearby Markets
+                    {t("landing.f3Title")}
                   </h3>
                   <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-                    Compare mandis within 50 km so extra tractor fuel never eats into a slightly
-                    higher bid.
+                    {t("landing.f3Desc")}
                   </p>
                 </div>
                 <span className="w-12 h-12 rounded-2xl bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
@@ -297,10 +303,12 @@ export default function LandingPage() {
                 </span>
               </div>
 
-              <div className="flex items-center justify-between bg-light-surface-container-low rounded-xl p-gutter-md">
-                <span className="font-title text-title-md text-forest-green">Indore Mandi</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-light-surface-container-low rounded-xl p-gutter-md">
+                <span className="font-title text-title-md text-forest-green">
+                  {t("landing.f3Mandi")}
+                </span>
                 <span className="font-mono text-mono-md text-light-secondary tabular-nums">
-                  12 km away
+                  {t("common.kmAway", { km: 12 })}
                 </span>
               </div>
             </Card>
@@ -310,16 +318,15 @@ export default function LandingPage() {
           <TiltCard className="md:col-span-7 flex">
             <Card variant="featured" className="w-full justify-between gap-gutter-lg">
               <div className="flex items-start justify-between gap-gutter-md">
-                <div className="flex flex-col gap-gutter-xs">
+                <div className="flex flex-col gap-gutter-xs min-w-0">
                   <Badge variant="glass" className="font-label py-1 px-3">
-                    Smart Sell / Hold
+                    {t("landing.f4Badge")}
                   </Badge>
                   <h3 className="font-headline text-headline-md text-on-forest-green">
-                    AI Crop &amp; Selling Advice
+                    {t("landing.f4Title")}
                   </h3>
                   <p className="font-body text-body-md text-dark-on-surface-variant max-w-md text-pretty">
-                    Plain-language guidance combining mandi arrivals, weather forecasts, and MSP
-                    benchmarks so you know when to sell or hold.
+                    {t("landing.f4Desc")}
                   </p>
                 </div>
                 <span className="w-12 h-12 rounded-2xl bg-harvest-gold text-on-harvest-gold flex items-center justify-center shrink-0">
@@ -328,12 +335,9 @@ export default function LandingPage() {
               </div>
 
               <div className="glass-panel rounded-xl p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
-                <p className="font-body text-body-md text-on-forest-green">
-                  🌾 &quot;Wheat bids at Sehore are ₹145 above MSP—good window to sell 70%
-                  today.&quot;
-                </p>
+                <p className="font-body text-body-md text-on-forest-green">{t("landing.f4Quote")}</p>
                 <Badge variant="darkPositive" className="shrink-0 self-start sm:self-auto px-3 py-1">
-                  Sell Signal
+                  {t("landing.f4Signal")}
                 </Badge>
               </div>
             </Card>
@@ -349,10 +353,10 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin flex flex-col gap-gutter-xl">
           <SurfaceReveal className="flex flex-col gap-gutter-xs max-w-xl">
             <span className="font-label text-label-sm text-light-secondary uppercase">
-              Simple 3-Step Flow
+              {t("landing.howEyebrow")}
             </span>
             <h2 className="font-headline text-display-md-mobile md:text-display-md text-forest-green text-balance">
-              How Krishi Mandi works
+              {t("landing.howHeading")}
             </h2>
           </SurfaceReveal>
 
@@ -361,13 +365,15 @@ export default function LandingPage() {
               <StaggerItem key={item.step} className="flex">
                 <Card variant="elevated" className="w-full gap-gutter-md">
                   <span
-                    className={`w-10 h-10 rounded-full font-mono text-mono-md flex items-center justify-center ${item.badgeClass}`}
+                    className={`w-10 h-10 rounded-full font-mono text-mono-md flex items-center justify-center shrink-0 ${item.badgeClass}`}
                   >
                     {item.step}
                   </span>
-                  <h3 className="font-headline text-headline-md text-forest-green">{item.title}</h3>
+                  <h3 className="font-headline text-headline-md text-forest-green">
+                    {t(item.titleKey)}
+                  </h3>
                   <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-                    {item.desc}
+                    {t(item.descKey)}
                   </p>
                 </Card>
               </StaggerItem>
@@ -380,32 +386,32 @@ export default function LandingPage() {
       <section className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin py-gutter-xl md:py-section flex flex-col gap-gutter-xl">
         <SurfaceReveal className="flex flex-col gap-gutter-xs max-w-xl">
           <span className="font-label text-label-sm text-light-secondary uppercase">
-            Farmer Stories
+            {t("landing.storiesEyebrow")}
           </span>
           <h2 className="font-headline text-display-md-mobile md:text-display-md text-forest-green text-balance">
-            Trusted in mandis across India
+            {t("landing.storiesHeading")}
           </h2>
         </SurfaceReveal>
 
         <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
           {TESTIMONIALS.map((item) => (
-            <StaggerItem key={item.name} className="flex">
+            <StaggerItem key={item.nameKey} className="flex">
               <Card
                 variant="elevated"
                 className="w-full justify-between gap-gutter-md"
               >
                 <p className="font-body text-body-md text-on-warm-cream text-pretty">
-                  {item.quote}
+                  {t(item.quoteKey)}
                 </p>
-                <footer className="pt-gutter-sm border-t border-light-outline-variant/40 flex items-center justify-between gap-gutter-sm">
-                  <div>
-                    <p className="font-title text-title-md text-forest-green">{item.name}</p>
+                <footer className="pt-gutter-sm border-t border-light-outline-variant/40 flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div className="min-w-0">
+                    <p className="font-title text-title-md text-forest-green">{t(item.nameKey)}</p>
                     <p className="font-label text-label-sm text-light-on-surface-variant">
-                      {item.location}
+                      {t(item.locationKey)}
                     </p>
                   </div>
                   <Badge variant={item.badgeVariant} className="font-label">
-                    {item.badge}
+                    {t(item.badgeKey)}
                   </Badge>
                 </footer>
               </Card>
@@ -421,18 +427,18 @@ export default function LandingPage() {
             <div className="gold-glow absolute -right-16 -top-16 w-80 h-80 pointer-events-none" />
             <div className="relative z-10 flex flex-col gap-gutter-sm max-w-xl">
               <span className="font-label text-label-sm text-harvest-gold uppercase">
-                Free for Indian Farmers
+                {t("landing.ctaEyebrow")}
               </span>
               <h2 className="font-headline text-display-md-mobile md:text-display-md text-on-forest-green text-balance">
-                Ready to get the best rate for your next harvest?
+                {t("landing.ctaTitle")}
               </h2>
               <p className="font-body text-body-lg text-dark-on-surface-variant text-pretty">
-                Sign in with your email in 30 seconds and get daily mandi alerts for your district.
+                {t("landing.ctaSubtitle")}
               </p>
             </div>
             <div className="relative z-10 flex flex-wrap items-center gap-gutter-md shrink-0">
               <Link href="/auth" className={buttonVariants({ variant: "harvest", size: "pill" })}>
-                <span>Get Started Free</span>
+                <span>{t("landing.ctaBtn")}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>

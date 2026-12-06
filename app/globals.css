@@ -8,14 +8,14 @@
  * Krishi Mandi — Harvest & Earth Design System (DESIGN.md single source of truth)
  */
 @theme inline {
-  /* Typography families mapped to next/font CSS variables */
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --font-headline: var(--font-fraunces), Georgia, serif;
-  --font-heading: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
-  --font-body: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
-  --font-title: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
-  --font-label: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+  /* Typography families mapped to active language CSS variables */
+  --font-display: var(--font-active-serif);
+  --font-headline: var(--font-active-serif);
+  --font-heading: var(--font-active-serif);
+  --font-sans: var(--font-active-sans);
+  --font-body: var(--font-active-sans);
+  --font-title: var(--font-active-sans);
+  --font-label: var(--font-active-sans);
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
   /* shadcn/ui semantic color mappings */
@@ -237,6 +237,8 @@
 }
 
 :root {
+  --font-active-serif: var(--font-fraunces), Georgia, serif;
+  --font-active-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
   --radius: 12px;
   --background: #FBF6E9;
   --foreground: #1D1C14;
@@ -377,4 +379,36 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Language-specific script fonts and generous line-height for Devanagari (hi) & Gurmukhi (pa) */
+html[lang="hi"] {
+  --font-active-serif: var(--font-noto-serif-devanagari), var(--font-noto-sans-devanagari), var(--font-fraunces), Georgia, serif;
+  --font-active-sans: var(--font-noto-sans-devanagari), var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+}
+
+html[lang="pa"] {
+  --font-active-serif: var(--font-noto-serif-gurmukhi), var(--font-noto-sans-gurmukhi), var(--font-fraunces), Georgia, serif;
+  --font-active-sans: var(--font-noto-sans-gurmukhi), var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+}
+
+html[lang="hi"],
+html[lang="pa"] {
+  --text-display-lg--line-height: 4.4rem;
+  --text-display-lg--letter-spacing: 0px;
+  --text-display-lg-mobile--line-height: 2.75rem;
+  --text-display-lg-mobile--letter-spacing: 0px;
+  --text-display-md--line-height: 3.35rem;
+  --text-display-md--letter-spacing: 0px;
+  --text-display-md-mobile--line-height: 2.5rem;
+  --text-display-md-mobile--letter-spacing: 0px;
+  --text-headline-lg--line-height: 2.75rem;
+  --text-headline-lg--letter-spacing: 0px;
+  --text-headline-md--line-height: 2.25rem;
+  --text-title-lg--line-height: 2rem;
+  --text-title-md--line-height: 1.7rem;
+  --text-body-lg--line-height: 2rem;
+  --text-body-md--line-height: 1.65rem;
+  --text-label-lg--line-height: 1.45rem;
+  --text-label-sm--line-height: 1.25rem;
 }

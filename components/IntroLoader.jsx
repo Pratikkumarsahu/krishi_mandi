@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useTranslation } from "@/components/LanguageProvider";
 
 const DESIGN_EASE = [0.2, 0, 0, 1]; // DESIGN.md motion curve
 const EXIT_EASE = [0.42, 0, 0.58, 1]; // ease-in-out curve for exit panels
@@ -17,6 +18,7 @@ const EXIT_EASE = [0.42, 0, 0.58, 1]; // ease-in-out curve for exit panels
 export function IntroLoader() {
   const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
+  const { t } = useTranslation();
 
   // "checking" blocks first-frame flash before deciding whether to play on "/"
   const [phase, setPhase] = useState(pathname === "/" ? "checking" : "done");
@@ -153,7 +155,7 @@ export function IntroLoader() {
         className="fixed inset-0 z-[100] bg-forest-green grain-overlay flex items-center justify-center"
       >
         <span className="font-headline text-display-md-mobile md:text-display-md text-on-forest-green">
-          Krishi Mandi
+          {t("common.brandName")}
         </span>
       </motion.div>
     );
@@ -164,7 +166,7 @@ export function IntroLoader() {
   return (
     <div
       role="status"
-      aria-label="Loading Krishi Mandi"
+      aria-label={t("common.introLoadingAria")}
       className="fixed inset-0 z-[100] overflow-hidden select-none pointer-events-auto"
     >
       {/* Left & Right Split Curtain Panels */}
@@ -200,7 +202,7 @@ export function IntroLoader() {
         transition={{ duration: 0.25, delay: 0.2, ease: DESIGN_EASE }}
         className="fixed top-gutter-lg right-gutter-lg z-20 px-gutter-md py-1.5 rounded-full glass-panel font-label text-label-sm text-dark-on-surface-variant hover:text-harvest-gold transition-colors duration-state-change"
       >
-        Skip
+        {t("common.introSkip")}
       </motion.button>
 
       {/* Center Emblem, Title, and Tagline */}
@@ -280,17 +282,17 @@ export function IntroLoader() {
               transition={{ duration: 0.36, delay: 0.65, ease: DESIGN_EASE }}
               className="font-headline text-display-md-mobile md:text-display-lg text-on-forest-green tracking-tight"
             >
-              Krishi Mandi
+              {t("common.brandName")}
             </motion.h1>
 
-            {/* DM Sans Tagline */}
+            {/* DM Sans / Active Script Tagline */}
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.32, delay: 0.95, ease: DESIGN_EASE }}
               className="font-body text-body-lg text-harvest-gold mt-1"
             >
-              Bharat Agri-Market
+              {t("common.brandTagline")}
             </motion.p>
           </motion.div>
         )}
@@ -306,9 +308,9 @@ export function IntroLoader() {
             transition={{ duration: 0.2, ease: DESIGN_EASE }}
             className="fixed inset-x-0 bottom-0 z-20 flex flex-col gap-gutter-sm"
           >
-            <div className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin flex items-center justify-between">
+            <div className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin flex flex-wrap items-center justify-between gap-x-gutter-md gap-y-1">
               <span className="font-label text-label-sm text-dark-on-surface-variant">
-                Connecting 1,240+ Indian Mandis
+                {t("common.introConnecting")}
               </span>
               <span className="font-mono text-label-sm text-harvest-gold tabular-nums">
                 {percent}%

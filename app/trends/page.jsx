@@ -9,20 +9,22 @@ import { SurfaceReveal } from "@/components/ui/motion-primitives";
 import { DataSourceBadge } from "@/components/cards/DataSourceBadge";
 import { PriceTrendChart } from "@/components/charts/PriceTrendChart";
 import { getCropEmoji, useFarm } from "@/components/providers/FarmContext";
+import { useTranslation } from "@/components/LanguageProvider";
 
 export default function TrendsPage() {
   const { farm } = useFarm();
+  const { t, tCrop, tState } = useTranslation();
 
   const [days, setDays] = useState(30);
   const [historyData, setHistoryData] = useState({ found: true, series: [], stats: null });
   const [forecastPoints, setForecastPoints] = useState([]);
   const [source, setSource] = useState("sample");
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
-  const [historyError, setHistoryError] = useState("");
+  const [historyErrorKey, setHistoryErrorKey] = useState("");
 
   const [markets, setMarkets] = useState([]);
   const [isLoadingMarkets, setIsLoadingMarkets] = useState(true);
-  const [marketsError, setMarketsError] = useState("");
+  const [marketsErrorKey, setMarketsErrorKey] = useState("");
   const [selectedMarketName, setSelectedMarketName] = useState("");
 
   // Load historical price series whenever selected farm or timeframe changes
@@ -30,7 +32,7 @@ export default function TrendsPage() {
     let active = true;
 
     async function fetchHistory() {
-      setHistoryError("");
+      setHistoryErrorKey("");
       try {
         const qs = new URLSearchParams({
           crop: farm.crop,
@@ -44,7 +46,7 @@ export default function TrendsPage() {
         if (!active) return;
 
         if (!res.ok) {
-          setHistoryError(json?.error || "Unable to load price trends right now.");
+          setHistoryErrorKey("errors.trendsLoadFailed");
           setHistoryData({ found: false, series: [], stats: null });
           return;
         }
@@ -57,7 +59,7 @@ export default function TrendsPage() {
         if (json?.source) setSource(json.source);
       } catch {
         if (active) {
-          setHistoryError("Network error while loading price trends.");
+          setHistoryErrorKey("errors.trendsNetwork");
           setHistoryData({ found: false, series: [], stats: null });
         }
       } finally {
@@ -76,7 +78,7 @@ export default function TrendsPage() {
     let active = true;
 
     async function fetchMarketsAndForecast() {
-      setMarketsError("");
+      setMarketsErrorKey("");
       try {
         const qs = new URLSearchParams({
           crop: farm.crop,
@@ -101,7 +103,7 @@ export default function TrendsPage() {
 
         const marketJson = await marketRes.json();
         if (!marketRes.ok) {
-          setMarketsError(marketJson?.error || "Unable to load nearby markets right now.");
+          setMarketsErrorKey("errors.marketsLoadFailed");
           setMarkets([]);
         } else {
           const list = Array.isArray(marketJson?.markets) ? marketJson.markets : [];
@@ -119,7 +121,7 @@ export default function TrendsPage() {
         }
       } catch {
         if (active) {
-          setMarketsError("Network error while loading nearby markets.");
+          setMarketsErrorKey("errors.marketsNetwork");
           setMarkets([]);
         }
       } finally {
@@ -141,21 +143,23 @@ export default function TrendsPage() {
   const activePinMarket =
     markets.find((m) => m.market === selectedMarketName) || markets[0] || null;
   const topPins = markets.slice(0, 3);
+  const localizedCrop = tCrop(farm.crop);
+  const localizedState = tState(farm.state);
 
   return (
     <div className="flex flex-col">
       {/* Page Header Strip */}
       <section className="bg-forest-green text-on-forest-green border-b border-dark-outline-variant/60 grain-overlay">
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
-          <div className="flex flex-col gap-gutter-xs">
+          <div className="flex flex-col gap-gutter-xs min-w-0">
             <span className="font-label text-label-sm text-harvest-gold uppercase">
-              Mandi Price Analytics
+              {t("trends.eyebrow")}
             </span>
             <h1 className="font-headline text-display-md-mobile md:text-display-md text-on-forest-green">
-              {getCropEmoji(farm.crop)} {farm.crop} Price Trends
+              {getCropEmoji(farm.crop)} {t("trends.pageTitle", { crop: localizedCrop })}
             </h1>
             <p className="font-body text-body-md text-dark-on-surface-variant">
-              Historical quintal rates in {farm.district}, {farm.state} &amp; nearby APMC yards.
+              {t("trends.pageSubtitle", { district: farm.district, state: localizedState })}
             </p>
           </div>
 
@@ -167,7 +171,7 @@ export default function TrendsPage() {
               href="/dashboard"
               className="px-3 py-1.5 rounded-full glass-panel font-label text-label-sm text-dark-secondary hover:border-harvest-gold/50 transition-colors"
             >
-              Change Crop / District
+              {t("trends.changeCropDistrict")}
             </Link>
           </div>
         </div>
@@ -175,7 +179,7 @@ export default function TrendsPage() {
 
       {/* Main 2-Column Content */}
       <section className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-        <SurfaceReveal className="lg:col-span-7">
+        <SurfaceReveal className="lg:col-span-7 min-w-0">
           <PriceTrendChart
             days={days}
             onDaysChange={handleDaysChange}
@@ -184,21 +188,23 @@ export default function TrendsPage() {
             stats={historyData.stats}
             found={historyData.found}
             isLoading={isLoadingHistory}
-            error={historyError}
+            error={historyErrorKey ? t(historyErrorKey) : ""}
           />
         </SurfaceReveal>
 
-        <SurfaceReveal delay={0.08} className="lg:col-span-5 flex flex-col gap-gutter-lg">
+        <SurfaceReveal delay={0.08} className="lg:col-span-5 flex flex-col gap-gutter-lg min-w-0">
           {/* Nearby Markets List */}
           <Card variant="elevated">
             <header className="flex items-center justify-between gap-gutter-sm">
-              <div>
+              <div className="min-w-0">
                 <span className="font-label text-label-sm text-light-secondary uppercase">
-                  Compare Today
+                  {t("trends.compareToday")}
                 </span>
-                <h2 className="font-headline text-headline-md text-forest-green">Nearby markets</h2>
+                <h2 className="font-headline text-headline-md text-forest-green">
+                  {t("trends.nearbyMarkets")}
+                </h2>
               </div>
-              <MapPin className="w-5 h-5 text-forest-green" aria-hidden="true" />
+              <MapPin className="w-5 h-5 text-forest-green shrink-0" aria-hidden="true" />
             </header>
 
             {isLoadingMarkets ? (
@@ -210,15 +216,15 @@ export default function TrendsPage() {
                   />
                 ))}
               </div>
-            ) : marketsError ? (
+            ) : marketsErrorKey ? (
               <div className="flex items-center gap-gutter-sm p-gutter-md rounded-xl bg-light-error-container/50 text-light-on-error-container">
                 <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <p className="font-body text-body-md">{marketsError}</p>
+                <p className="font-body text-body-md">{t(marketsErrorKey)}</p>
               </div>
             ) : markets.length === 0 ? (
               <div className="p-gutter-md rounded-xl bg-light-surface-container-low text-center">
                 <p className="font-body text-body-md text-light-on-surface-variant">
-                  No prices found for this crop in your area
+                  {t("common.noPricesFound")}
                 </p>
               </div>
             ) : (
@@ -226,30 +232,33 @@ export default function TrendsPage() {
                 {markets.map((market) => (
                   <article
                     key={market.market}
-                    className={`p-gutter-md rounded-xl flex items-center justify-between gap-gutter-sm ${
+                    className={`p-gutter-md rounded-xl flex flex-wrap items-center justify-between gap-gutter-sm ${
                       market.bestPrice
                         ? "bg-light-primary-container/35 border border-leaf-green/40"
                         : "bg-light-surface-container-low"
                     }`}
                   >
-                    <div className="flex flex-col gap-0.5">
+                    <div className="flex flex-col gap-0.5 min-w-0">
                       <div className="flex items-center gap-gutter-xs flex-wrap">
-                        <h3 className="font-title text-title-md text-forest-green">
+                        <h3 className="font-title text-title-md text-forest-green break-words">
                           {market.market}
                         </h3>
                         {market.bestPrice && (
                           <Badge variant="harvest" className="px-2 py-0.5">
-                            Best Price
+                            {t("trends.bestPrice")}
                           </Badge>
                         )}
                       </div>
                       <p className="font-label text-label-sm text-light-on-surface-variant">
-                        {market.district}, {market.state} •{" "}
-                        {market.sameDistrict ? "Same district" : "Statewide mandi"}
+                        {market.district}, {tState(market.state)} •{" "}
+                        {market.sameDistrict
+                          ? t("trends.sameDistrict")
+                          : t("trends.statewideMandi")}
                       </p>
                     </div>
-                    <p className="font-mono text-mono-lg text-forest-green tabular-nums shrink-0">
-                      ₹{Number(market.modalPrice).toLocaleString("en-IN")}/qtl
+                    <p className="font-mono text-mono-lg text-forest-green tabular-nums shrink-0 ml-auto">
+                      ₹{Number(market.modalPrice).toLocaleString("en-IN")}
+                      {t("common.perQtl")}
                     </p>
                   </article>
                 ))}
@@ -259,16 +268,16 @@ export default function TrendsPage() {
 
           {/* Regional Mandi Map Pin Panel */}
           <div className="rounded-2xl bg-forest-green text-on-forest-green p-gutter-lg border border-dark-outline-variant/60 shadow-xl map-grid-bg relative overflow-hidden min-h-56 flex flex-col justify-between gap-gutter-md">
-            <div className="flex items-center justify-between gap-gutter-sm relative z-10">
+            <div className="flex flex-wrap items-center justify-between gap-gutter-sm relative z-10">
               <Badge variant="glass" className="px-3 py-1">
-                {farm.state} Mandi Comparison
+                {t("trends.mapBadge", { state: localizedState })}
               </Badge>
-              <LocateFixed className="w-5 h-5 text-harvest-gold" aria-hidden="true" />
+              <LocateFixed className="w-5 h-5 text-harvest-gold shrink-0" aria-hidden="true" />
             </div>
 
             {topPins.length > 0 ? (
               <>
-                <div className="flex items-center justify-around py-gutter-md relative z-10 gap-gutter-sm">
+                <div className="flex flex-wrap items-center justify-around py-gutter-md relative z-10 gap-gutter-sm">
                   {topPins.map((pin) => {
                     const isSelected = activePinMarket?.market === pin.market;
                     return (
@@ -285,7 +294,8 @@ export default function TrendsPage() {
                               : "glass-panel text-dark-secondary"
                           }`}
                         >
-                          ₹{Number(pin.modalPrice).toLocaleString("en-IN")}/qtl
+                          ₹{Number(pin.modalPrice).toLocaleString("en-IN")}
+                          {t("common.perQtl")}
                         </span>
                         <span className="font-label text-label-sm text-on-forest-green">
                           {pin.district}
@@ -296,12 +306,13 @@ export default function TrendsPage() {
                 </div>
 
                 <p className="font-label text-label-sm text-dark-on-surface-variant text-center relative z-10">
-                  {activePinMarket?.market} • {activePinMarket?.district}, {activePinMarket?.state}
+                  {activePinMarket?.market} • {activePinMarket?.district},{" "}
+                  {tState(activePinMarket?.state)}
                 </p>
               </>
             ) : (
               <p className="font-label text-label-sm text-dark-on-surface-variant text-center relative z-10 my-auto">
-                No prices found for this crop in your area
+                {t("common.noPricesFound")}
               </p>
             )}
           </div>

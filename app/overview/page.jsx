@@ -10,88 +10,90 @@ import { NumberTicker } from "@/components/ui/number-ticker";
 import { StaggerGrid, StaggerItem, SurfaceReveal } from "@/components/ui/motion-primitives";
 import { HarvestIllustration } from "@/components/cards/HarvestIllustration";
 import { PriceCard } from "@/components/cards/PriceCard";
+import { useTranslation } from "@/components/LanguageProvider";
 
 const CROP_CARDS = [
   {
     key: "wheat",
-    title: "🌾 Wheat (Sharbati)",
-    mandi: "Sehore Mandi • 18 km",
+    titleKey: "overview.cardWheatTitle",
+    mandiKey: "overview.cardWheatMandi",
     delta: "+4.2%",
     positive: true,
     price: 2640,
-    sub: "Modal: ₹2,510 • Max: ₹2,780",
+    subKey: "overview.cardWheatSub",
+    keywords: "wheat sharbati sehore",
   },
   {
     key: "onion",
-    title: "🧅 Red Onion",
-    mandi: "Lasalgaon • 24 km",
+    titleKey: "overview.cardOnionTitle",
+    mandiKey: "overview.cardOnionMandi",
     delta: "+6.8%",
     positive: true,
     price: 3120,
-    sub: "Modal: ₹2,950 • Max: ₹3,300",
+    subKey: "overview.cardOnionSub",
+    keywords: "onion red lasalgaon",
   },
   {
     key: "soybean",
-    title: "🌱 Soybean (Yellow)",
-    mandi: "Indore Mandi • 12 km",
+    titleKey: "overview.cardSoybeanTitle",
+    mandiKey: "overview.cardSoybeanMandi",
     delta: "-0.9%",
     positive: false,
     price: 4780,
-    sub: "Modal: ₹4,650 • Max: ₹4,920",
+    subKey: "overview.cardSoybeanSub",
+    keywords: "soybean yellow indore",
   },
   {
     key: "tomato",
-    title: "🍅 Hybrid Tomato",
-    mandi: "Azadpur • 14 km",
+    titleKey: "overview.cardTomatoTitle",
+    mandiKey: "overview.cardTomatoMandi",
     delta: "+3.1%",
     positive: true,
     price: 2190,
-    sub: "Modal: ₹2,040 • Max: ₹2,350",
+    subKey: "overview.cardTomatoSub",
+    keywords: "tomato hybrid azadpur",
   },
 ];
 
 const FILTERS = [
-  { key: "all", label: "All Crops" },
-  { key: "wheat", label: "🌾 Wheat" },
-  { key: "onion", label: "🧅 Onion" },
-  { key: "soybean", label: "🌱 Soybean" },
-  { key: "tomato", label: "🍅 Tomato" },
+  { key: "all", labelKey: "overview.filterAll" },
+  { key: "wheat", labelKey: "overview.filterWheat" },
+  { key: "onion", labelKey: "overview.filterOnion" },
+  { key: "soybean", labelKey: "overview.filterSoybean" },
+  { key: "tomato", labelKey: "overview.filterTomato" },
 ];
 
 const MOMENTUM_BARS = [
-  { day: "Mon", height: "h-20", color: "bg-forest-green/35", active: false },
-  { day: "Tue", height: "h-24", color: "bg-forest-green/45", active: false },
-  { day: "Wed", height: "h-28", color: "bg-forest-green/60", active: false },
-  { day: "Thu", height: "h-24", color: "bg-leaf-green/75", active: false },
-  { day: "Fri", height: "h-32", color: "bg-leaf-green", active: false },
-  { day: "Sat", height: "h-36", color: "bg-harvest-gold/80", active: false },
-  { day: "Today", height: "h-40 shadow-sm", color: "bg-harvest-gold", active: true },
+  { dayKey: "overview.dayMon", height: "h-20", color: "bg-forest-green/35", active: false },
+  { dayKey: "overview.dayTue", height: "h-24", color: "bg-forest-green/45", active: false },
+  { dayKey: "overview.dayWed", height: "h-28", color: "bg-forest-green/60", active: false },
+  { dayKey: "overview.dayThu", height: "h-24", color: "bg-leaf-green/75", active: false },
+  { dayKey: "overview.dayFri", height: "h-32", color: "bg-leaf-green", active: false },
+  { dayKey: "overview.daySat", height: "h-36", color: "bg-harvest-gold/80", active: false },
+  { dayKey: "overview.dayToday", height: "h-40 shadow-sm", color: "bg-harvest-gold", active: true },
 ];
 
 const NEARBY_MANDIS = [
-  {
-    name: "Indore Krishi Mandi",
-    desc: "12 km away • 48 active crop lots • Gate open till 6:30 PM",
-  },
-  {
-    name: "Sehore Grain Market",
-    desc: "18 km away • Best Wheat & Chana bids • E-auction live",
-  },
-  {
-    name: "Lasalgaon Onion Yard",
-    desc: "24 km away • 312 trucks arrived • High buyer turnout",
-  },
+  { nameKey: "overview.mandi1Name", descKey: "overview.mandi1Desc" },
+  { nameKey: "overview.mandi2Name", descKey: "overview.mandi2Desc" },
+  { nameKey: "overview.mandi3Name", descKey: "overview.mandi3Desc" },
 ];
 
 export default function OverviewPage() {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
 
   const visibleCrops = CROP_CARDS.filter((card) => {
     const matchesFilter = filter === "all" || card.key === filter;
     const q = query.trim().toLowerCase();
+    const localizedTitle = t(card.titleKey).toLowerCase();
+    const localizedMandi = t(card.mandiKey).toLowerCase();
     const matchesQuery =
-      !q || card.title.toLowerCase().includes(q) || card.mandi.toLowerCase().includes(q);
+      !q ||
+      localizedTitle.includes(q) ||
+      localizedMandi.includes(q) ||
+      card.keywords.includes(q);
     return matchesFilter && matchesQuery;
   });
 
@@ -103,16 +105,16 @@ export default function OverviewPage() {
 
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl md:py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center relative z-10">
           <SurfaceReveal className="lg:col-span-7 flex flex-col gap-gutter-lg">
-            <LiveDotBadge label="Live rates from 1,240+ Indian Mandis • Updated 8m ago" />
+            <LiveDotBadge label={t("overview.liveDotBadge")} />
 
             <h1 className="font-headline text-display-lg-mobile md:text-display-lg text-on-forest-green text-balance">
-              Know today&apos;s best <span className="text-harvest-gold">mandi price</span> before
-              you load your tractor.
+              {t("overview.heroTitleStart")}
+              <span className="text-harvest-gold">{t("overview.heroTitleHighlight")}</span>
+              {t("overview.heroTitleEnd")}
             </h1>
 
             <p className="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">
-              Compare live quintal rates across nearby markets, track 14-day price trends, and get
-              clear AI advice on whether to sell today or hold for a better rate.
+              {t("overview.heroSubtitle")}
             </p>
 
             {/* Quick Mandi & Crop Search Bar */}
@@ -120,19 +122,19 @@ export default function OverviewPage() {
               onSubmit={(e) => e.preventDefault()}
               className="glass-panel rounded-2xl p-gutter-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm max-w-2xl"
             >
-              <label className="flex-1 flex items-center gap-gutter-sm px-gutter-md py-2 bg-dark-surface-container-lowest/70 rounded-xl border border-dark-outline-variant/60">
+              <label className="flex-1 flex items-center gap-gutter-sm px-gutter-md py-2 bg-dark-surface-container-lowest/70 rounded-xl border border-dark-outline-variant/60 min-w-0">
                 <Search className="w-5 h-5 text-harvest-gold shrink-0" aria-hidden="true" />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search crop or mandi (e.g. Wheat, Azadpur, Indore)"
-                  className="w-full bg-transparent border-0 p-0 text-body-md text-on-forest-green placeholder:text-dark-on-surface-variant/70 focus:outline-none"
+                  placeholder={t("overview.searchPlaceholder")}
+                  className="w-full min-w-0 bg-transparent border-0 p-0 text-body-md text-on-forest-green placeholder:text-dark-on-surface-variant/70 focus:outline-none"
                 />
               </label>
               <Button type="submit" variant="harvestTile" size="tile">
                 <Zap className="w-4 h-4" aria-hidden="true" />
-                <span>Check Today&apos;s Rates</span>
+                <span>{t("overview.checkRatesBtn")}</span>
               </Button>
             </form>
 
@@ -143,21 +145,21 @@ export default function OverviewPage() {
                   <NumberTicker value={2640} prefix="₹" />
                 </p>
                 <p className="font-label text-label-sm text-dark-on-surface-variant">
-                  Top Wheat / qtl
+                  {t("overview.statWheatLabel")}
                 </p>
               </div>
               <div className="glass-panel rounded-xl p-gutter-md">
                 <p className="font-mono text-mono-lg text-dark-secondary tabular-nums">+6.8%</p>
                 <p className="font-label text-label-sm text-dark-on-surface-variant">
-                  Onion 7d Surge
+                  {t("overview.statOnionLabel")}
                 </p>
               </div>
               <div className="glass-panel rounded-xl p-gutter-md">
                 <p className="font-mono text-mono-lg text-on-forest-green">
-                  <NumberTicker value={12} suffix=" km" />
+                  <NumberTicker value={12} suffix={` ${t("common.kmShort")}`} />
                 </p>
                 <p className="font-label text-label-sm text-dark-on-surface-variant">
-                  Nearest Mandi
+                  {t("overview.statNearestLabel")}
                 </p>
               </div>
             </div>
@@ -168,16 +170,15 @@ export default function OverviewPage() {
             <div className="relative w-full rounded-2xl overflow-hidden border border-harvest-gold/25 shadow-2xl bg-dark-surface-container-low">
               <HarvestIllustration variant="sun" className="h-72 md:h-80" />
               <div className="glass-panel rounded-xl p-gutter-md m-gutter-md -mt-12 relative z-10 shadow-xl">
-                <div className="flex items-center justify-between gap-gutter-sm mb-gutter-xs">
+                <div className="flex flex-wrap items-center justify-between gap-gutter-sm mb-gutter-xs">
                   <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-harvest-gold">
-                    <Sparkles className="w-4 h-4" aria-hidden="true" />
-                    Krishi AI Advisor
+                    <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    {t("overview.aiAdvisorTitle")}
                   </span>
-                  <Badge variant="darkPositive">Sell Signal</Badge>
+                  <Badge variant="darkPositive">{t("overview.sellSignal")}</Badge>
                 </div>
                 <p className="font-body text-body-md text-on-forest-green text-pretty">
-                  🌾 Wheat (Sharbati) at Sehore Mandi is ₹145 above MSP today. Good window to sell
-                  70% of your lot.
+                  {t("overview.aiAdvisorBody")}
                 </p>
               </div>
             </div>
@@ -190,14 +191,18 @@ export default function OverviewPage() {
         <SurfaceReveal className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs">
             <span className="font-label text-label-sm text-light-secondary uppercase">
-              Today&apos;s Live Mandi Board
+              {t("overview.boardEyebrow")}
             </span>
             <h2 className="font-headline text-display-md-mobile md:text-display-md text-forest-green text-balance">
-              Top crops &amp; nearby market rates
+              {t("overview.boardHeading")}
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-gutter-sm" role="tablist" aria-label="Filter crops">
+          <div
+            className="flex flex-wrap items-center gap-gutter-sm"
+            role="tablist"
+            aria-label={t("overview.filterAria")}
+          >
             {FILTERS.map((item) => {
               const active = filter === item.key;
               return (
@@ -213,7 +218,7 @@ export default function OverviewPage() {
                       : "bg-light-surface-container-lowest text-forest-green border border-light-outline-variant hover:bg-light-surface-container"
                   }`}
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                 </button>
               );
             })}
@@ -225,13 +230,13 @@ export default function OverviewPage() {
           {visibleCrops.map((card) => (
             <StaggerItem key={card.key} className="flex">
               <PriceCard
-                title={card.title}
-                subtitle={card.mandi}
+                title={t(card.titleKey)}
+                subtitle={t(card.mandiKey)}
                 price={card.price}
-                priceSuffix=" / qtl"
+                priceSuffix={t("common.perQtlSpaced")}
                 delta={card.delta}
                 positive={card.positive}
-                note={card.sub}
+                note={t(card.subKey)}
                 className="w-full"
               />
             </StaggerItem>
@@ -244,28 +249,31 @@ export default function OverviewPage() {
             <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
               <div>
                 <span className="font-label text-label-sm text-light-secondary">
-                  7-Day Price Momentum
+                  {t("overview.momentumEyebrow")}
                 </span>
                 <h3 className="font-headline text-headline-md text-forest-green">
-                  🌾 Wheat vs 🧅 Onion Trend
+                  {t("overview.momentumHeading")}
                 </h3>
               </div>
               <Badge variant="clay" className="font-label self-start">
-                Rabi Season Peak
+                {t("overview.rabiPeakBadge")}
               </Badge>
             </header>
 
             <div className="bg-light-surface-container-low rounded-xl p-gutter-md">
-              <div className="grid grid-cols-7 gap-gutter-sm items-end h-44 pt-gutter-md">
+              <div className="grid grid-cols-7 gap-gutter-xs sm:gap-gutter-sm items-end h-44 pt-gutter-md">
                 {MOMENTUM_BARS.map((bar) => (
-                  <div key={bar.day} className="flex flex-col items-center gap-1 h-full justify-end">
+                  <div
+                    key={bar.dayKey}
+                    className="flex flex-col items-center gap-1 h-full justify-end min-w-0"
+                  >
                     <div className={`w-full max-w-10 rounded-t-lg ${bar.color} ${bar.height}`} />
                     <span
-                      className={`font-label text-label-sm ${
+                      className={`font-label text-label-sm text-center truncate max-w-full ${
                         bar.active ? "text-forest-green font-bold" : "text-light-on-surface-variant"
                       }`}
                     >
-                      {bar.day}
+                      {t(bar.dayKey)}
                     </span>
                   </div>
                 ))}
@@ -274,57 +282,59 @@ export default function OverviewPage() {
 
             <footer className="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
               <p className="font-body text-body-md text-light-on-surface-variant">
-                Arrivals dropped 11% this week, pushing regional bids up by ₹110–₹180/qtl.
+                {t("overview.momentumSummary")}
               </p>
               <Link
                 href="/trends"
                 className="inline-flex items-center gap-1 font-label text-label-lg text-forest-green hover:text-light-secondary transition-colors"
               >
-                <span>Full Analytics</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <span>{t("overview.fullAnalytics")}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </Link>
             </footer>
           </Card>
 
           <Card variant="featured" className="lg:col-span-5 justify-between gap-gutter-lg">
-            <header className="flex items-start justify-between gap-gutter-sm">
+            <header className="flex flex-wrap items-start justify-between gap-gutter-sm">
               <div>
                 <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-harvest-gold">
-                  <Sparkles className="w-4 h-4" aria-hidden="true" />
-                  AI Selling Strategy
+                  <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  {t("overview.strategyEyebrow")}
                 </span>
                 <h3 className="font-headline text-headline-md text-on-forest-green mt-1">
-                  Hold Onion, Sell Wheat
+                  {t("overview.strategyHeading")}
                 </h3>
               </div>
               <Badge variant="glass" className="py-1 px-3">
-                High Confidence
+                {t("overview.highConfidenceBadge")}
               </Badge>
             </header>
 
             <div className="flex flex-col gap-gutter-md">
               <div className="glass-panel rounded-xl p-gutter-md">
-                <p className="font-title text-title-md text-harvest-gold">🌾 Wheat (Sharbati)</p>
+                <p className="font-title text-title-md text-harvest-gold">
+                  {t("overview.strategyWheatTitle")}
+                </p>
                 <p className="font-body text-body-md text-dark-on-surface-variant mt-1">
-                  Sell now at Sehore Mandi. Millers are paying a ₹145/qtl premium above MSP before
-                  Friday&apos;s rain forecast.
+                  {t("overview.strategyWheatDesc")}
                 </p>
               </div>
               <div className="glass-panel rounded-xl p-gutter-md">
-                <p className="font-title text-title-md text-dark-secondary">🧅 Red Onion</p>
+                <p className="font-title text-title-md text-dark-secondary">
+                  {t("overview.strategyOnionTitle")}
+                </p>
                 <p className="font-body text-body-md text-dark-on-surface-variant mt-1">
-                  Hold 4–5 days if dry-stored. Export demand from Mumbai port is lifting Lasalgaon
-                  rates.
+                  {t("overview.strategyOnionDesc")}
                 </p>
               </div>
             </div>
 
             <footer className="pt-gutter-sm border-t border-dark-outline-variant/60 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
               <span className="font-label text-label-sm text-dark-on-surface-variant">
-                Updated with weather &amp; arrivals
+                {t("overview.strategyUpdated")}
               </span>
               <Link href="/insights" className={buttonVariants({ variant: "harvest", size: "pill" })}>
-                <span>Get Custom Advice</span>
+                <span>{t("overview.getCustomAdvice")}</span>
               </Link>
             </footer>
           </Card>
@@ -332,26 +342,28 @@ export default function OverviewPage() {
 
         {/* Bento Row 3 */}
         <SurfaceReveal className="flex flex-col gap-gutter-md">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
             <h3 className="font-headline text-headline-md text-forest-green">
-              Nearby Mandis Open Today
+              {t("overview.nearbyHeading")}
             </h3>
             <span className="font-label text-label-sm text-light-on-surface-variant">
-              Sorted by distance
+              {t("overview.sortedByDistance")}
             </span>
           </div>
 
           <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
             {NEARBY_MANDIS.map((mandi) => (
-              <StaggerItem key={mandi.name} className="flex">
+              <StaggerItem key={mandi.nameKey} className="flex">
                 <Link href="/trends" className="flex w-full">
                   <Card variant="interactive" className="w-full justify-between gap-gutter-sm">
-                    <header className="flex items-center justify-between">
-                      <h4 className="font-title text-title-lg text-forest-green">{mandi.name}</h4>
+                    <header className="flex items-center justify-between gap-2">
+                      <h4 className="font-title text-title-lg text-forest-green">
+                        {t(mandi.nameKey)}
+                      </h4>
                       <ArrowRight className="w-5 h-5 text-forest-green shrink-0" aria-hidden="true" />
                     </header>
                     <p className="font-body text-body-md text-light-on-surface-variant">
-                      {mandi.desc}
+                      {t(mandi.descKey)}
                     </p>
                   </Card>
                 </Link>

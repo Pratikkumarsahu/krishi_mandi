@@ -1,35 +1,40 @@
+"use client";
+
 import Link from "next/link";
 import { Sprout } from "lucide-react";
+import { useTranslation } from "@/components/LanguageProvider";
 
 const FOOTER_LINKS = [
-  { href: "/overview", label: "Live Mandis" },
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/trends", label: "Trends" },
-  { href: "/insights", label: "Insights" },
-  { href: "/auth", label: "Login" },
+  { href: "/overview", key: "navbar.liveMandis" },
+  { href: "/dashboard", key: "navbar.dashboard" },
+  { href: "/trends", key: "navbar.trends" },
+  { href: "/insights", key: "navbar.insights" },
+  { href: "/auth", key: "navbar.login" },
 ];
 
 export function Footer() {
+  const { t } = useTranslation();
+
   return (
     <footer className="bg-forest-green text-on-forest-green border-t border-dark-outline-variant/60 mt-auto">
       <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
         <div className="md:col-span-5 flex flex-col gap-gutter-xs">
           <Link href="/" className="inline-flex items-center gap-gutter-sm w-fit">
-            <span className="w-8 h-8 rounded-lg bg-harvest-gold text-on-harvest-gold flex items-center justify-center">
+            <span className="w-8 h-8 rounded-lg bg-harvest-gold text-on-harvest-gold flex items-center justify-center shrink-0">
               <Sprout className="w-4 h-4" aria-hidden="true" />
             </span>
             <span className="font-headline text-title-lg text-on-forest-green">
-              Krishi Mandi
+              {t("common.brandName")}
             </span>
           </Link>
           <p className="font-body text-body-md text-dark-on-surface-variant">
-            Empowering Indian farmers with transparent mandi prices and AI-backed selling decisions.
+            {t("footer.description")}
           </p>
         </div>
 
         <nav
-          className="md:col-span-4 flex flex-wrap gap-gutter-lg font-label text-label-lg text-dark-on-surface-variant"
-          aria-label="Footer Navigation"
+          className="md:col-span-4 flex flex-wrap gap-gutter-md lg:gap-gutter-lg font-label text-label-lg text-dark-on-surface-variant"
+          aria-label={t("footer.navAria")}
         >
           {FOOTER_LINKS.map((link) => (
             <Link
@@ -37,17 +42,17 @@ export function Footer() {
               href={link.href}
               className="hover:text-harvest-gold transition-colors duration-state-change ease-state-change"
             >
-              {link.label}
+              {t(link.key)}
             </Link>
           ))}
         </nav>
 
         <div className="md:col-span-3 md:text-right">
           <p className="font-label text-label-sm text-harvest-gold tabular-nums">
-            Kisan Helpline: 1800-180-1551
+            {t("footer.helpline")}
           </p>
           <p className="font-label text-label-sm text-dark-on-surface-variant mt-1">
-            © 2026 Krishi Mandi India
+            {t("footer.copyright")}
           </p>
         </div>
       </div>

@@ -3,8 +3,14 @@ import { getAuthenticatedUser } from "@/lib/auth";
 import { getPrices } from "@/lib/prices";
 import { bestSellingWindow, forecastPrices, getTrend } from "@/lib/forecast";
 import { buildSellingFallbackExplanation, generateExplanation } from "@/lib/ai";
-
-const DISCLAIMER = "Estimates are based on past prices and are not guaranteed.";
+import {
+  formatLocaleMonth,
+  normalizeLang,
+  tCrop,
+  tState,
+  translate,
+  translateTrendLabel,
+} from "@/lib/i18n";
 
 function aggregateDailySeries(records) {
   const byDate = new Map();
@@ -59,6 +65,7 @@ export async function POST(request) {
     const crop = typeof body?.crop === "string" ? body.crop.trim() : "";
     const state = typeof body?.state === "string" ? body.state.trim() : "";
     const district = typeof body?.district === "string" ? body.district.trim() : "";
+    const lang = normalizeLang(body?.lang);
 
     if (!crop || !state) {
       return NextResponse.json(
@@ -87,7 +94,7 @@ export async function POST(request) {
           state,
           district,
           aiGenerated: false,
-          disclaimer: DISCLAIMER,
+          disclaimer: translate(lang, "common.disclaimer"),
         },
         { status: 200 }
       );
@@ -102,37 +109,51 @@ export async function POST(request) {
     const expectedChange7d = pctDiff(forecast.day7Price, currentModalPrice);
     const expectedChange30d = pctDiff(forecast.day30Price, currentModalPrice);
 
-    // 3. Build 3 structured "Why this advice?" cards from real numbers
+    // 3. Build 3 structured localized "Why this advice?" cards from real numbers
+    const localizedCrop = tCrop(crop, lang);
+    const localizedState = tState(state, lang);
+    const place = district ? `${district}, ${localizedState}` : localizedState;
+    const localizedBestMonths =
+      windowSummary.bestMonths.map((m) => formatLocaleMonth(m, lang, "long")).join(" & ") ||
+      translate(lang, "insights.why2RecentMonths");
+    const targetHoldMonth = windowSummary.recommendation.startsWith("Hold until ")
+      ? formatLocaleMonth(windowSummary.recommendation.slice("Hold until ".length), lang, "long")
+      : translate(lang, "insights.why2RecentMonths");
+
     const whyReasons = [
       {
-        title: "1. Recent Price Momentum",
-        desc: `Over the past 3 weeks, ${crop} prices are ${trend}. Our linear trend projects ₹${forecast.day7Price.toLocaleString(
-          "en-IN"
-        )}/qtl in 7 days (${expectedChange7d >= 0 ? "+" : ""}${expectedChange7d}%) and ₹${forecast.day30Price.toLocaleString(
-          "en-IN"
-        )}/qtl in 30 days.`,
+        title: translate(lang, "insights.why1Title"),
+        desc: translate(lang, "insights.why1Desc", {
+          crop: localizedCrop,
+          trend: translateTrendLabel(trend, lang),
+          day7Price: forecast.day7Price.toLocaleString("en-IN"),
+          change7d: `${expectedChange7d >= 0 ? "+" : ""}${expectedChange7d}%`,
+          day30Price: forecast.day30Price.toLocaleString("en-IN"),
+        }),
       },
       {
-        title: "2. Seasonal Monthly Rank",
-        desc: `Out of ${windowSummary.monthlyAverages.length} tracked months, the current month ranks #${
-          windowSummary.currentMonthRank
-        }. Highest past averages occurred in ${windowSummary.bestMonths.join(" & ") || "recent months"}.`,
+        title: translate(lang, "insights.why2Title"),
+        desc: translate(lang, "insights.why2Desc", {
+          monthCount: windowSummary.monthlyAverages.length,
+          rank: windowSummary.currentMonthRank,
+          bestMonths: localizedBestMonths,
+        }),
       },
       {
-        title: "3. Action Plan",
+        title: translate(lang, "insights.why3Title"),
         desc:
           windowSummary.recommendation === "Sell now"
-            ? `Current rates in ${district || state} (₹${currentModalPrice.toLocaleString(
-                "en-IN"
-              )}/qtl) sit near the top of your seasonal window—compare nearby mandis before selling.`
-            : `Dry-storing part of your harvest to target ${windowSummary.recommendation.replace(
-                "Hold until ",
-                ""
-              )} may capture better buyer demand.`,
+            ? translate(lang, "insights.why3DescSell", {
+                place,
+                price: currentModalPrice.toLocaleString("en-IN"),
+              })
+            : translate(lang, "insights.why3DescHold", {
+                targetMonth: targetHoldMonth,
+              }),
       },
     ];
 
-    // 4. Ask Gemini for a short plain-language summary, falling back if unavailable
+    // 4. Ask Gemini for a short plain-language summary, falling back cleanly if unavailable
     const prompt = `A farmer in ${district || state}, ${state} is checking when to sell ${crop}. Current modal price is ₹${currentModalPrice.toLocaleString(
       "en-IN"
     )}/qtl. Recent trend is ${trend}. Best historical months are ${
@@ -145,7 +166,7 @@ export async function POST(request) {
       "en-IN"
     )}/qtl. Our recommendation is "${windowSummary.recommendation}". Write a practical, friendly selling advice summary.`;
 
-    const aiText = await generateExplanation(prompt);
+    const aiText = await generateExplanation(prompt, lang);
     const explanation =
       aiText ||
       buildSellingFallbackExplanation({
@@ -156,6 +177,7 @@ export async function POST(request) {
         trend,
         bestMonths: windowSummary.bestMonths,
         currentModalPrice,
+        lang,
       });
 
     return NextResponse.json(
@@ -182,7 +204,7 @@ export async function POST(request) {
         explanation,
         whyReasons,
         aiGenerated: Boolean(aiText),
-        disclaimer: DISCLAIMER,
+        disclaimer: translate(lang, "common.disclaimer"),
       },
       { status: 200 }
     );

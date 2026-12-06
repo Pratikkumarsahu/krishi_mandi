@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
@@ -20,6 +20,7 @@ import { StaggerGrid, StaggerItem, SurfaceReveal } from "@/components/ui/motion-
 import { CropCard } from "@/components/cards/CropCard";
 import { AiSourceBadge, DataSourceBadge } from "@/components/cards/DataSourceBadge";
 import { getCropEmoji, useFarm } from "@/components/providers/FarmContext";
+import { useTranslation } from "@/components/LanguageProvider";
 
 function formatSignedPercent(val) {
   const num = Number(val || 0);
@@ -28,25 +29,38 @@ function formatSignedPercent(val) {
 
 export default function InsightsPage() {
   const { farm, setFarm, hasSavedFarm, setHasSavedFarm } = useFarm();
+  const {
+    lang,
+    t,
+    tCrop,
+    tSeason,
+    tSoil,
+    tState,
+    formatMonth,
+    tRecommendation,
+    tTrend,
+  } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
 
   const [needsFarmSetup, setNeedsFarmSetup] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorKey, setErrorKey] = useState("");
 
   const [sellingData, setSellingData] = useState(null);
   const [cropsData, setCropsData] = useState(null);
 
   const [saved, setSaved] = useState(false);
   const [isSavingReport, setIsSavingReport] = useState(false);
-  const [saveMessage, setSaveMessage] = useState("");
+  const [saveMessageKey, setSaveMessageKey] = useState("");
   const [whyOpen, setWhyOpen] = useState(false);
+  const insightsReqIdRef = useRef(0);
 
-  // Fetch crop recommendations and selling-window forecast for the active farm
-  const loadInsights = useCallback(async (targetFarm) => {
-    setErrorMessage("");
+  // Fetch crop recommendations and selling-window forecast for the active farm and language
+  const loadInsights = useCallback(async (targetFarm, targetLang) => {
+    const requestId = ++insightsReqIdRef.current;
+    setErrorKey("");
     setSaved(false);
-    setSaveMessage("");
+    setSaveMessageKey("");
 
     try {
       const [cropsRes, sellingRes] = await Promise.all([
@@ -59,6 +73,7 @@ export default function InsightsPage() {
             soilType: targetFarm.soilType,
             season: targetFarm.season,
             landAcres: Number(targetFarm.landAcres) || 1,
+            lang: targetLang,
           }),
         }),
         fetch("/api/insights/selling", {
@@ -68,36 +83,43 @@ export default function InsightsPage() {
             crop: targetFarm.crop,
             state: targetFarm.state,
             district: targetFarm.district,
+            lang: targetLang,
           }),
         }),
       ]);
 
+      if (requestId !== insightsReqIdRef.current) return;
+
       const cropsJson = await cropsRes.json();
       const sellingJson = await sellingRes.json();
 
+      if (requestId !== insightsReqIdRef.current) return;
+
       if (!cropsRes.ok || !sellingRes.ok) {
-        setErrorMessage(
-          cropsJson?.error || sellingJson?.error || "Unable to load AI insights right now."
-        );
+        setErrorKey("errors.insightsLoadFailed");
         return;
       }
 
       setCropsData(cropsJson);
       setSellingData(sellingJson);
     } catch {
-      setErrorMessage("Network error while loading insights. Please try again.");
+      if (requestId === insightsReqIdRef.current) {
+        setErrorKey("errors.insightsNetwork");
+      }
     } finally {
-      setIsLoading(false);
+      if (requestId === insightsReqIdRef.current) {
+        setIsLoading(false);
+      }
     }
   }, []);
 
-  // Resolve farm details from FarmContext or MongoDB saved searches on mount
+  // Resolve farm details from FarmContext or MongoDB saved searches on mount & language switches
   useEffect(() => {
     let active = true;
 
     async function resolveAndFetch() {
       if (hasSavedFarm) {
-        await loadInsights(farm);
+        await loadInsights(farm, lang);
         return;
       }
 
@@ -119,7 +141,7 @@ export default function InsightsPage() {
             };
             setFarm(restoredFarm);
             setHasSavedFarm(true);
-            await loadInsights(restoredFarm);
+            await loadInsights(restoredFarm, lang);
             return;
           }
         }
@@ -139,13 +161,13 @@ export default function InsightsPage() {
     return () => {
       active = false;
     };
-  }, [hasSavedFarm, farm, setFarm, setHasSavedFarm, loadInsights]);
+  }, [hasSavedFarm, farm, lang, setFarm, setHasSavedFarm, loadInsights]);
 
-  // Save current insights report with the user's farm search in MongoDB
+  // Save current insights report with the user's farm search in MongoDB (English IDs)
   const handleSaveReport = async () => {
     if (isSavingReport) return;
     setIsSavingReport(true);
-    setSaveMessage("");
+    setSaveMessageKey("");
 
     try {
       const res = await fetch("/api/searches", {
@@ -183,15 +205,14 @@ export default function InsightsPage() {
       });
 
       if (!res.ok) {
-        const err = await res.json();
-        setSaveMessage(err?.error || "Could not save report.");
+        setSaveMessageKey("insights.saveFailed");
         return;
       }
 
       setSaved(true);
-      setSaveMessage("Report saved to your farm history.");
+      setSaveMessageKey("insights.saveSuccess");
     } catch {
-      setSaveMessage("Network error while saving report.");
+      setSaveMessageKey("insights.saveNetworkError");
     } finally {
       setIsSavingReport(false);
     }
@@ -206,14 +227,13 @@ export default function InsightsPage() {
             <Sprout className="w-7 h-7" aria-hidden="true" />
           </span>
           <h1 className="font-headline text-headline-lg text-forest-green">
-            Add your farm details first
+            {t("insights.setupTitle")}
           </h1>
           <p className="font-body text-body-md text-light-on-surface-variant max-w-md">
-            Enter your state, district, crop, soil type, and land area on the Dashboard to unlock
-            personalized selling windows and AI crop profit estimates.
+            {t("insights.setupDesc")}
           </p>
           <Link href="/dashboard" className={buttonVariants({ variant: "harvest", size: "pill" })}>
-            <span>Go to Dashboard</span>
+            <span>{t("insights.goToDashboard")}</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </Card>
@@ -226,6 +246,8 @@ export default function InsightsPage() {
     : [];
   const recommendedCrops = Array.isArray(cropsData?.crops) ? cropsData.crops : [];
   const whyReasons = Array.isArray(sellingData?.whyReasons) ? sellingData.whyReasons : [];
+  const localizedCrop = tCrop(farm.crop);
+  const localizedState = tState(farm.state);
 
   return (
     <div className="flex flex-col">
@@ -234,12 +256,12 @@ export default function InsightsPage() {
         <div className="gold-glow absolute -top-20 right-0 w-96 h-96 pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center relative z-10">
-          <SurfaceReveal className="lg:col-span-6 flex flex-col gap-gutter-md">
+          <SurfaceReveal className="lg:col-span-6 flex flex-col gap-gutter-md min-w-0">
             <div className="flex flex-wrap items-center gap-gutter-sm">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-panel">
-                <Sparkles className="w-4 h-4 text-harvest-gold" aria-hidden="true" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-panel max-w-full">
+                <Sparkles className="w-4 h-4 text-harvest-gold shrink-0" aria-hidden="true" />
                 <span className="font-label text-label-sm text-harvest-gold">
-                  {getCropEmoji(farm.crop)} {farm.crop} • {farm.district}, {farm.state}
+                  {getCropEmoji(farm.crop)} {localizedCrop} • {farm.district}, {localizedState}
                 </span>
               </div>
               {!isLoading && sellingData && (
@@ -256,11 +278,11 @@ export default function InsightsPage() {
                 <div className="h-20 w-full rounded-xl bg-forest-surface-glass animate-pulse" />
                 <div className="h-11 w-40 rounded-full bg-forest-surface-glass animate-pulse" />
               </div>
-            ) : errorMessage ? (
-              <div className="glass-panel rounded-xl p-gutter-md flex items-center justify-between gap-gutter-md">
+            ) : errorKey ? (
+              <div className="glass-panel rounded-xl p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
                 <div className="flex items-center gap-gutter-sm text-dark-error">
                   <AlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  <p className="font-body text-body-md">{errorMessage}</p>
+                  <p className="font-body text-body-md">{t(errorKey)}</p>
                 </div>
                 <Button
                   type="button"
@@ -268,17 +290,19 @@ export default function InsightsPage() {
                   size="sm"
                   onClick={() => {
                     setIsLoading(true);
-                    loadInsights(farm);
+                    loadInsights(farm, lang);
                   }}
                 >
-                  Retry
+                  {t("insights.retry")}
                 </Button>
               </div>
             ) : sellingData?.found ? (
               <>
                 <h1 className="font-headline text-display-md-mobile md:text-display-md text-on-forest-green text-balance">
-                  Best time to sell:{" "}
-                  <span className="text-harvest-gold">{sellingData.recommendation}</span>
+                  {t("insights.bestTimePrefix")}{" "}
+                  <span className="text-harvest-gold">
+                    {tRecommendation(sellingData.recommendation)}
+                  </span>
                 </h1>
 
                 <p className="font-body text-body-lg text-dark-on-surface-variant text-pretty max-w-prose">
@@ -301,62 +325,73 @@ export default function InsightsPage() {
                       <BookmarkPlus className="w-4 h-4" aria-hidden="true" />
                     )}
                     <span>
-                      {isSavingReport ? "Saving..." : saved ? "Report Saved" : "Save report"}
+                      {isSavingReport
+                        ? t("insights.saving")
+                        : saved
+                          ? t("insights.reportSaved")
+                          : t("insights.saveReport")}
                     </span>
                   </Button>
 
                   <span className="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">
-                    Trend: {sellingData.trend} • 7d:{" "}
-                    {formatSignedPercent(sellingData.forecast?.expectedChange7d)} • 30d:{" "}
-                    {formatSignedPercent(sellingData.forecast?.expectedChange30d)}
+                    {t("insights.trendMeta", {
+                      trend: tTrend(sellingData.trend),
+                      d7: formatSignedPercent(sellingData.forecast?.expectedChange7d),
+                      d30: formatSignedPercent(sellingData.forecast?.expectedChange30d),
+                    })}
                   </span>
                 </div>
 
-                {saveMessage && (
-                  <p className="font-label text-label-sm text-dark-secondary">{saveMessage}</p>
+                {saveMessageKey && (
+                  <p className="font-label text-label-sm text-dark-secondary">
+                    {t(saveMessageKey)}
+                  </p>
                 )}
 
                 <p className="font-label text-label-sm text-dark-on-surface-variant/80">
-                  Estimates are based on past prices and are not guaranteed.
+                  {t("common.disclaimer")}
                 </p>
               </>
             ) : (
               <>
                 <h1 className="font-headline text-display-md-mobile md:text-display-md text-on-forest-green">
-                  Selling Insights
+                  {t("insights.sellingInsightsTitle")}
                 </h1>
                 <p className="font-body text-body-lg text-dark-on-surface-variant">
-                  No price history found for {farm.crop} in {farm.district}, {farm.state}. Try
-                  another crop or state on the Dashboard.
+                  {t("insights.noHistoryForFarm", {
+                    crop: localizedCrop,
+                    district: farm.district,
+                    state: localizedState,
+                  })}
                 </p>
               </>
             )}
           </SurfaceReveal>
 
           {/* Right: 6-Month Calendar Heatmap */}
-          <SurfaceReveal delay={0.08} className="lg:col-span-6">
+          <SurfaceReveal delay={0.08} className="lg:col-span-6 min-w-0">
             <div className="glass-panel rounded-2xl p-gutter-lg flex flex-col gap-gutter-md shadow-xl">
               <header className="flex items-center justify-between gap-gutter-sm flex-wrap">
                 <div>
                   <h2 className="font-headline text-headline-md text-on-forest-green">
-                    Seasonal Selling Heatmap
+                    {t("insights.heatmapTitle")}
                   </h2>
                   <p className="font-label text-label-sm text-dark-on-surface-variant">
-                    Average modal price by month
+                    {t("insights.heatmapSubtitle")}
                   </p>
                 </div>
-                <div className="flex items-center gap-gutter-sm font-label text-label-sm">
+                <div className="flex flex-wrap items-center gap-gutter-sm font-label text-label-sm">
                   <span className="inline-flex items-center gap-1 text-dark-on-surface-variant">
                     <span className="w-2.5 h-2.5 rounded-sm bg-forest-surface-glass border border-dark-outline-variant inline-block" />
-                    Hold
+                    {t("insights.legendHold")}
                   </span>
                   <span className="inline-flex items-center gap-1 text-dark-secondary">
                     <span className="w-2.5 h-2.5 rounded-sm bg-leaf-green inline-block" />
-                    Good
+                    {t("insights.legendGood")}
                   </span>
                   <span className="inline-flex items-center gap-1 text-harvest-gold">
                     <span className="w-2.5 h-2.5 rounded-sm bg-harvest-gold inline-block" />
-                    Best
+                    {t("insights.legendBest")}
                   </span>
                 </div>
               </header>
@@ -373,7 +408,7 @@ export default function InsightsPage() {
               ) : monthlyList.length === 0 ? (
                 <div className="p-gutter-lg rounded-xl bg-dark-surface-container-low text-center">
                   <p className="font-body text-body-md text-dark-on-surface-variant">
-                    No monthly price data available for this selection.
+                    {t("insights.noMonthlyData")}
                   </p>
                 </div>
               ) : (
@@ -395,26 +430,29 @@ export default function InsightsPage() {
                         ? "text-dark-on-secondary-container"
                         : "text-dark-on-surface-variant";
 
+                    const localizedMonth = formatMonth(m.key, "long");
                     const tag = m.isBest
-                      ? "Peak Month"
+                      ? t("insights.tagPeakMonth")
                       : m.isGood
-                        ? "Strong Rate"
+                        ? t("insights.tagStrongRate")
                         : m.isCurrent
-                          ? "Current Month"
-                          : `Rank #${m.rank}`;
+                          ? t("insights.tagCurrentMonth")
+                          : t("insights.tagRank", { rank: m.rank });
 
                     return (
                       <div
                         key={m.key}
                         className={`rounded-xl p-gutter-md flex items-center justify-between gap-gutter-sm ${cardStyle}`}
                       >
-                        <div>
+                        <div className="min-w-0">
                           <p className="font-title text-title-md">
-                            {m.monthFull} {m.isCurrent ? "• Now" : ""}
+                            {m.isCurrent
+                              ? t("insights.monthNowSuffix", { month: localizedMonth })
+                              : localizedMonth}
                           </p>
                           <p className={`font-label text-label-sm ${subStyle}`}>{tag}</p>
                         </div>
-                        <span className={`font-mono text-mono-md tabular-nums ${priceStyle}`}>
+                        <span className={`font-mono text-mono-md tabular-nums shrink-0 ${priceStyle}`}>
                           ₹{Number(m.avgModalPrice).toLocaleString("en-IN")}
                         </span>
                       </div>
@@ -432,10 +470,13 @@ export default function InsightsPage() {
         <SurfaceReveal className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs max-w-xl">
             <span className="font-label text-label-sm text-light-secondary uppercase">
-              Next Season Planning • {farm.soilType} Soil • {farm.season}
+              {t("insights.nextSeasonEyebrow", {
+                soil: tSoil(farm.soilType),
+                season: tSeason(farm.season),
+              })}
             </span>
             <h2 className="font-headline text-display-md-mobile md:text-display-md text-forest-green">
-              Recommended crops
+              {t("insights.recommendedCropsHeading")}
             </h2>
             {cropsData?.note && (
               <p className="font-body text-body-md text-light-tertiary">{cropsData.note}</p>
@@ -459,7 +500,7 @@ export default function InsightsPage() {
         ) : recommendedCrops.length === 0 ? (
           <Card variant="elevated" className="text-center py-gutter-xl">
             <p className="font-body text-body-md text-light-on-surface-variant">
-              Unable to load crop recommendations for this farm setup.
+              {t("insights.noCropsAvailable")}
             </p>
           </Card>
         ) : (
@@ -483,7 +524,7 @@ export default function InsightsPage() {
         )}
 
         <p className="font-label text-label-sm text-light-on-surface-variant">
-          Estimates are based on past prices and are not guaranteed.
+          {t("common.disclaimer")}
         </p>
 
         {/* Expandable "Why this advice?" Section */}
@@ -495,21 +536,21 @@ export default function InsightsPage() {
             onClick={() => setWhyOpen((prev) => !prev)}
             className="w-full p-gutter-lg flex items-center justify-between gap-gutter-md text-left hover:bg-light-surface-container-low transition-colors duration-state-change"
           >
-            <div className="flex items-center gap-gutter-sm">
+            <div className="flex items-center gap-gutter-sm min-w-0">
               <span className="w-10 h-10 rounded-xl bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
                 <Brain className="w-5 h-5" aria-hidden="true" />
               </span>
-              <div>
+              <div className="min-w-0">
                 <h3 className="font-headline text-headline-md text-forest-green">
-                  Why this advice?
+                  {t("insights.whyTitle")}
                 </h3>
                 <p className="font-body text-body-md text-light-on-surface-variant">
-                  See the price trend, seasonal rank, and soil fit behind this recommendation
+                  {t("insights.whySubtitle")}
                 </p>
               </div>
             </div>
             <ChevronDown
-              className={`w-5 h-5 text-forest-green transition-transform duration-state-change ${
+              className={`w-5 h-5 text-forest-green shrink-0 transition-transform duration-state-change ${
                 whyOpen ? "rotate-180" : "rotate-0"
               }`}
               aria-hidden="true"
@@ -538,7 +579,7 @@ export default function InsightsPage() {
                     ))
                   ) : (
                     <p className="font-body text-body-md text-light-on-surface-variant md:col-span-3">
-                      Select a crop on the Dashboard to inspect detailed trend and seasonal factors.
+                      {t("insights.whyFallback")}
                     </p>
                   )}
                 </div>

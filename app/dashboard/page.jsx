@@ -28,6 +28,7 @@ import {
   SOIL_OPTIONS,
   useFarm,
 } from "@/components/providers/FarmContext";
+import { useTranslation } from "@/components/LanguageProvider";
 
 const STATE_OPTIONS = Object.keys(locations);
 
@@ -39,8 +40,9 @@ function formatDelta(value) {
 
 export default function DashboardPage() {
   const { farm, setFarm, setHasSavedFarm } = useFarm();
+  const { t, tCrop, tSeason, tSoil, tState, formatDate } = useTranslation();
 
-  // Form inputs (initialized from shared FarmContext)
+  // Form inputs (initialized from shared FarmContext with English internal IDs)
   const [formState, setFormState] = useState(farm.state);
   const [formDistrict, setFormDistrict] = useState(farm.district);
   const [formCrop, setFormCrop] = useState(farm.crop);
@@ -48,15 +50,15 @@ export default function DashboardPage() {
   const [formSeason, setFormSeason] = useState(farm.season);
   const [formAcres, setFormAcres] = useState(farm.landAcres);
 
-  // Logged-in farmer name (optional greeting enhancement)
-  const [farmerName, setFarmerName] = useState("Farmer");
+  // Logged-in farmer first name (falls back cleanly to translated generic label)
+  const [farmerName, setFarmerName] = useState("");
 
   // Price & market states
   const [currentData, setCurrentData] = useState(null);
   const [markets, setMarkets] = useState([]);
   const [source, setSource] = useState("sample");
   const [isLoadingPrices, setIsLoadingPrices] = useState(true);
-  const [priceError, setPriceError] = useState("");
+  const [priceErrorKey, setPriceErrorKey] = useState("");
 
   // Recent searches states
   const [recentSearches, setRecentSearches] = useState([]);
@@ -64,6 +66,13 @@ export default function DashboardPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const districtOptions = locations[formState] || [];
+  const stateSelectOptions = STATE_OPTIONS.map((s) => ({ value: s, label: tState(s) }));
+  const cropSelectOptions = CROP_OPTIONS.map((c) => ({
+    value: c.value,
+    label: `${c.emoji} ${tCrop(c.value)}`,
+  }));
+  const soilSelectOptions = SOIL_OPTIONS.map((s) => ({ value: s, label: tSoil(s) }));
+  const seasonSelectOptions = SEASON_OPTIONS.map((s) => ({ value: s, label: tSeason(s) }));
 
   const handleStateChange = (nextState) => {
     setFormState(nextState);
@@ -73,7 +82,7 @@ export default function DashboardPage() {
 
   // Load current prices + nearby markets from our API routes
   const loadPricesAndMarkets = useCallback(async ({ crop, state, district }) => {
-    setPriceError("");
+    setPriceErrorKey("");
     try {
       const qs = new URLSearchParams({ crop, state, district }).toString();
       const [priceRes, marketRes] = await Promise.all([
@@ -85,7 +94,7 @@ export default function DashboardPage() {
       const marketJson = await marketRes.json();
 
       if (!priceRes.ok) {
-        setPriceError(priceJson?.error || "Could not load mandi prices right now.");
+        setPriceErrorKey("errors.pricesLoadFailed");
         setCurrentData(null);
         setMarkets([]);
         return;
@@ -95,7 +104,7 @@ export default function DashboardPage() {
       setSource(priceJson?.source || marketJson?.source || "sample");
       setMarkets(Array.isArray(marketJson?.markets) ? marketJson.markets.slice(0, 3) : []);
     } catch {
-      setPriceError("Network error while fetching mandi prices. Please try again.");
+      setPriceErrorKey("errors.pricesNetwork");
       setCurrentData(null);
       setMarkets([]);
     } finally {
@@ -152,7 +161,7 @@ export default function DashboardPage() {
         const priceJson = await priceRes.json();
         const marketJson = await marketRes.json();
         if (!priceRes.ok) {
-          setPriceError(priceJson?.error || "Could not load mandi prices right now.");
+          setPriceErrorKey("errors.pricesLoadFailed");
         } else {
           setCurrentData(priceJson);
           setSource(priceJson?.source || marketJson?.source || "sample");
@@ -160,7 +169,7 @@ export default function DashboardPage() {
         }
       } catch {
         if (active) {
-          setPriceError("Unable to load dashboard data right now. Please try again.");
+          setPriceErrorKey("errors.dashboardLoadFailed");
         }
       } finally {
         if (active) {
@@ -243,34 +252,41 @@ export default function DashboardPage() {
     await loadPricesAndMarkets(nextFarm);
   };
 
+  const displayFarmerName = farmerName || t("dashboard.defaultFarmerName");
+  const localizedFarmCrop = tCrop(farm.crop);
+  const localizedFarmState = tState(farm.state);
+
   return (
     <div className="flex flex-col">
       {/* Top Greeting Banner (Dark Forest Green Strip) */}
       <section className="bg-forest-green text-on-forest-green border-b border-dark-outline-variant/60 grain-overlay">
         <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
-          <div className="flex flex-col gap-gutter-xs">
+          <div className="flex flex-col gap-gutter-xs min-w-0">
             <span className="font-label text-label-sm text-harvest-gold uppercase">
-              Farmer Command Center
+              {t("dashboard.eyebrow")}
             </span>
             <h1 className="font-headline text-display-md-mobile md:text-display-md text-on-forest-green">
-              Namaste, {farmerName}
+              {t("dashboard.greeting", { name: displayFarmerName })}
             </h1>
             <p className="font-body text-body-md text-dark-on-surface-variant">
-              Here is today&apos;s mandi rate snapshot for {farm.crop} in {farm.district},{" "}
-              {farm.state}.
+              {t("dashboard.snapshotSubtitle", {
+                crop: localizedFarmCrop,
+                district: farm.district,
+                state: localizedFarmState,
+              })}
             </p>
           </div>
 
-          <div className="glass-panel rounded-2xl px-gutter-lg py-gutter-md flex items-center gap-gutter-md self-start md:self-auto shrink-0">
+          <div className="glass-panel rounded-2xl px-gutter-lg py-gutter-md flex items-center gap-gutter-md self-start md:self-auto shrink-0 max-w-full">
             <span className="w-11 h-11 rounded-xl bg-harvest-gold text-on-harvest-gold flex items-center justify-center shrink-0">
               <Sun className="w-6 h-6" aria-hidden="true" />
             </span>
-            <div>
+            <div className="min-w-0">
               <p className="font-mono text-mono-md text-on-forest-green tabular-nums">
-                28°C • Clear Sky
+                {t("dashboard.weatherTitle")}
               </p>
               <p className="font-label text-label-sm text-dark-on-surface-variant">
-                {farm.district} • Humidity 42% • Dry Harvest Day
+                {t("dashboard.weatherMeta", { district: farm.district })}
               </p>
             </div>
           </div>
@@ -283,10 +299,12 @@ export default function DashboardPage() {
         <SurfaceReveal className="lg:col-span-4">
           <Card variant="elevated">
             <header className="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant/40">
-              <div>
-                <h2 className="font-headline text-headline-md text-forest-green">Farm details</h2>
+              <div className="min-w-0">
+                <h2 className="font-headline text-headline-md text-forest-green">
+                  {t("dashboard.formTitle")}
+                </h2>
                 <p className="font-body text-body-md text-light-on-surface-variant">
-                  Update crop &amp; land info for live rates
+                  {t("dashboard.formSubtitle")}
                 </p>
               </div>
               <span className="w-10 h-10 rounded-xl bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
@@ -298,15 +316,15 @@ export default function DashboardPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-gutter-md">
                 <SelectField
                   id="input-state"
-                  label="State"
+                  label={t("dashboard.stateLabel")}
                   value={formState}
                   onChange={(e) => handleStateChange(e.target.value)}
-                  options={STATE_OPTIONS}
+                  options={stateSelectOptions}
                 />
 
                 <SelectField
                   id="input-district"
-                  label="District"
+                  label={t("dashboard.districtLabel")}
                   value={formDistrict}
                   onChange={(e) => setFormDistrict(e.target.value)}
                   options={districtOptions}
@@ -315,27 +333,27 @@ export default function DashboardPage() {
 
               <SelectField
                 id="input-crop"
-                label="Crop"
+                label={t("dashboard.cropLabel")}
                 value={formCrop}
                 onChange={(e) => setFormCrop(e.target.value)}
-                options={CROP_OPTIONS}
+                options={cropSelectOptions}
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                 <SelectField
                   id="input-soil"
-                  label="Soil type"
+                  label={t("dashboard.soilLabel")}
                   value={formSoil}
                   onChange={(e) => setFormSoil(e.target.value)}
-                  options={SOIL_OPTIONS}
+                  options={soilSelectOptions}
                 />
 
                 <SelectField
                   id="input-season"
-                  label="Season"
+                  label={t("dashboard.seasonLabel")}
                   value={formSeason}
                   onChange={(e) => setFormSeason(e.target.value)}
-                  options={SEASON_OPTIONS}
+                  options={seasonSelectOptions}
                 />
               </div>
 
@@ -344,10 +362,10 @@ export default function DashboardPage() {
                 type="number"
                 min="0.5"
                 step="0.5"
-                label="Land area (acres)"
+                label={t("dashboard.acresLabel")}
                 value={formAcres}
                 onChange={(e) => setFormAcres(e.target.value)}
-                placeholder="e.g. 8.5"
+                placeholder={t("dashboard.acresPlaceholder")}
                 inputClassName="font-mono text-mono-md"
               />
 
@@ -361,12 +379,12 @@ export default function DashboardPage() {
                 {isSubmitting || isLoadingPrices ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    <span>Fetching Rates...</span>
+                    <span>{t("dashboard.fetchingRates")}</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4" aria-hidden="true" />
-                    <span>Get Insights</span>
+                    <span>{t("dashboard.getInsights")}</span>
                   </>
                 )}
               </Button>
@@ -375,12 +393,12 @@ export default function DashboardPage() {
         </SurfaceReveal>
 
         {/* Right Panel: Bento Grid */}
-        <div className="lg:col-span-8 flex flex-col gap-gutter-lg">
+        <div className="lg:col-span-8 flex flex-col gap-gutter-lg min-w-0">
           {/* Selected crop + Data source badge bar */}
           <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <div className="flex items-center gap-gutter-sm">
+            <div className="flex flex-wrap items-center gap-gutter-sm min-w-0">
               <span className="font-title text-title-md text-forest-green">
-                {getCropEmoji(farm.crop)} {farm.crop} • {farm.district}, {farm.state}
+                {getCropEmoji(farm.crop)} {localizedFarmCrop} • {farm.district}, {localizedFarmState}
               </span>
               {!isLoadingPrices && currentData?.found && (
                 <DataSourceBadge source={source} />
@@ -390,7 +408,7 @@ export default function DashboardPage() {
               href="/trends"
               className="font-label text-label-lg text-light-secondary hover:underline"
             >
-              View 30d / 90d / 180d trends →
+              {t("dashboard.viewTrendsLink")}
             </Link>
           </div>
 
@@ -404,49 +422,48 @@ export default function DashboardPage() {
                 />
               ))}
             </div>
-          ) : priceError ? (
+          ) : priceErrorKey ? (
             <Card variant="elevated" className="border-light-error/30 bg-light-error-container/40">
               <div className="flex items-center gap-gutter-sm text-light-on-error-container">
                 <AlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
-                <p className="font-body text-body-md">{priceError}</p>
+                <p className="font-body text-body-md">{t(priceErrorKey)}</p>
               </div>
             </Card>
           ) : !currentData?.found ? (
             <Card variant="elevated" className="text-center py-gutter-xl items-center">
               <p className="font-headline text-headline-md text-forest-green">
-                No prices found for this crop in your area
+                {t("common.noPricesFound")}
               </p>
               <p className="font-body text-body-md text-light-on-surface-variant max-w-md">
-                Try selecting a major mandi district in Punjab (e.g. Ludhiana, Amritsar, Bathinda,
-                Jalandhar) or another crop from the farm details panel.
+                {t("dashboard.emptyDistrictHint")}
               </p>
             </Card>
           ) : (
             <SurfaceReveal className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg items-stretch">
               <PriceCard
-                label="Min Price / qtl"
+                label={t("dashboard.minPriceLabel")}
                 price={currentData.minPrice}
-                priceSuffix="/qtl"
+                priceSuffix={t("common.perQtl")}
                 delta={formatDelta(currentData.minChangePercent)}
                 positive={(currentData.minChangePercent ?? 0) >= 0}
-                note="Entry grade lot"
+                note={t("dashboard.minPriceNote")}
               />
               <PriceCard
-                label="Modal Price / qtl"
+                label={t("dashboard.modalPriceLabel")}
                 price={currentData.modalPrice}
-                priceSuffix="/qtl"
+                priceSuffix={t("common.perQtl")}
                 delta={formatDelta(currentData.changePercent)}
                 positive={(currentData.changePercent ?? 0) >= 0}
-                note={`Latest: ${currentData.date}`}
+                note={t("dashboard.latestDateNote", { date: formatDate(currentData.date) })}
                 featured
               />
               <PriceCard
-                label="Max Price / qtl"
+                label={t("dashboard.maxPriceLabel")}
                 price={currentData.maxPrice}
-                priceSuffix="/qtl"
+                priceSuffix={t("common.perQtl")}
                 delta={formatDelta(currentData.maxChangePercent)}
                 positive={(currentData.maxChangePercent ?? 0) >= 0}
-                note="Top A-grade lot"
+                note={t("dashboard.maxPriceNote")}
               />
             </SurfaceReveal>
           )}
@@ -455,15 +472,15 @@ export default function DashboardPage() {
           <SurfaceReveal delay={0.08} className="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-stretch">
             <Card variant="elevated" className="md:col-span-7 justify-between">
               <header className="flex items-center justify-between gap-gutter-sm">
-                <div>
+                <div className="min-w-0">
                   <span className="font-label text-label-sm text-light-secondary uppercase">
-                    Live Bids in {farm.state}
+                    {t("dashboard.liveBidsInState", { state: localizedFarmState })}
                   </span>
                   <h3 className="font-headline text-headline-md text-forest-green">
-                    Today&apos;s top markets
+                    {t("dashboard.todaysTopMarkets")}
                   </h3>
                 </div>
-                <Store className="w-5 h-5 text-forest-green" aria-hidden="true" />
+                <Store className="w-5 h-5 text-forest-green shrink-0" aria-hidden="true" />
               </header>
 
               {isLoadingPrices ? (
@@ -478,7 +495,7 @@ export default function DashboardPage() {
               ) : markets.length === 0 ? (
                 <div className="p-gutter-md rounded-xl bg-light-surface-container-low text-center">
                   <p className="font-body text-body-md text-light-on-surface-variant">
-                    No prices found for this crop in your area
+                    {t("common.noPricesFound")}
                   </p>
                 </div>
               ) : (
@@ -486,29 +503,32 @@ export default function DashboardPage() {
                   {markets.map((market) => (
                     <div
                       key={market.market}
-                      className="flex items-center justify-between gap-gutter-sm p-gutter-md rounded-xl bg-light-surface-container-low"
+                      className="flex flex-wrap items-center justify-between gap-gutter-sm p-gutter-md rounded-xl bg-light-surface-container-low"
                     >
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-gutter-xs flex-wrap">
-                          <p className="font-title text-title-md text-forest-green">
+                          <p className="font-title text-title-md text-forest-green break-words">
                             {market.market}
                           </p>
                           {market.bestPrice && (
                             <Badge variant="harvest" className="px-2 py-0.5">
-                              Best Price
+                              {t("dashboard.bestPrice")}
                             </Badge>
                           )}
                         </div>
                         <p className="font-label text-label-sm text-light-on-surface-variant">
-                          {market.district}, {market.state}
+                          {market.district}, {tState(market.state)}
                         </p>
                       </div>
-                      <div className="text-right shrink-0">
+                      <div className="text-right shrink-0 ml-auto">
                         <p className="font-mono text-mono-md text-forest-green tabular-nums">
-                          ₹{Number(market.modalPrice).toLocaleString("en-IN")}/qtl
+                          ₹{Number(market.modalPrice).toLocaleString("en-IN")}
+                          {t("common.perQtl")}
                         </p>
                         <span className="font-label text-label-sm text-light-secondary">
-                          {market.sameDistrict ? "Same district" : "State mandi"}
+                          {market.sameDistrict
+                            ? t("dashboard.sameDistrict")
+                            : t("dashboard.stateMandi")}
                         </span>
                       </div>
                     </div>
@@ -519,15 +539,15 @@ export default function DashboardPage() {
 
             <Card variant="elevated" className="md:col-span-5 justify-between">
               <header className="flex items-center justify-between gap-gutter-sm">
-                <div>
+                <div className="min-w-0">
                   <span className="font-label text-label-sm text-light-on-surface-variant uppercase">
-                    Quick Switch
+                    {t("dashboard.quickSwitch")}
                   </span>
                   <h3 className="font-headline text-headline-md text-forest-green">
-                    Recent searches
+                    {t("dashboard.recentSearches")}
                   </h3>
                 </div>
-                <History className="w-5 h-5 text-forest-green" aria-hidden="true" />
+                <History className="w-5 h-5 text-forest-green shrink-0" aria-hidden="true" />
               </header>
 
               {isLoadingSearches ? (
@@ -542,7 +562,7 @@ export default function DashboardPage() {
               ) : recentSearches.length === 0 ? (
                 <div className="p-gutter-md rounded-xl bg-light-surface-container-low text-center">
                   <p className="font-body text-body-md text-light-on-surface-variant">
-                    No saved searches yet. Submit your farm details to save your first lookup.
+                    {t("dashboard.noSavedSearches")}
                   </p>
                 </div>
               ) : (
@@ -554,12 +574,16 @@ export default function DashboardPage() {
                       onClick={() => handleQuickSelect(item)}
                       className="w-full flex items-center justify-between gap-gutter-sm p-gutter-md rounded-xl bg-light-surface-container-low hover:bg-light-primary-container/50 transition-colors duration-state-change text-left"
                     >
-                      <div>
-                        <p className="font-title text-title-md text-forest-green">
-                          {getCropEmoji(item.crop)} {item.crop} • {item.district}
+                      <div className="min-w-0">
+                        <p className="font-title text-title-md text-forest-green break-words">
+                          {getCropEmoji(item.crop)} {tCrop(item.crop)} • {item.district}
                         </p>
-                        <p className="font-label text-label-sm text-light-on-surface-variant">
-                          {item.season} • {item.soilType} • {item.landAcres} acres
+                        <p className="font-label text-label-sm text-light-on-surface-variant break-words">
+                          {t("dashboard.recentMeta", {
+                            season: tSeason(item.season),
+                            soil: tSoil(item.soilType),
+                            acres: item.landAcres,
+                          })}
                         </p>
                       </div>
                       <ChevronRight

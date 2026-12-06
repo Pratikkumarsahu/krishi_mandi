@@ -1,0 +1,160 @@
+{
+  "crops": {
+    "Wheat": {
+      "en": "Wheat",
+      "hi": "गेहूं",
+      "pa": "ਕਣਕ"
+    },
+    "Rice": {
+      "en": "Rice",
+      "hi": "धान-चावल",
+      "pa": "ਝੋਨਾ-ਚੌਲ"
+    },
+    "Cotton": {
+      "en": "Cotton",
+      "hi": "कपास",
+      "pa": "ਕਪਾਹ"
+    },
+    "Mustard": {
+      "en": "Mustard",
+      "hi": "सरसों",
+      "pa": "ਸਰ੍ਹੋਂ"
+    },
+    "Maize": {
+      "en": "Maize",
+      "hi": "मक्का",
+      "pa": "ਮੱਕੀ"
+    },
+    "Sugarcane": {
+      "en": "Sugarcane",
+      "hi": "गन्ना",
+      "pa": "ਗੰਨਾ"
+    },
+    "Potato": {
+      "en": "Potato",
+      "hi": "आलू",
+      "pa": "ਆਲੂ"
+    },
+    "Onion": {
+      "en": "Onion",
+      "hi": "प्याज",
+      "pa": "ਪਿਆਜ਼"
+    },
+    "Tomato": {
+      "en": "Tomato",
+      "hi": "टमाटर",
+      "pa": "ਟਮਾਟਰ"
+    },
+    "Soybean": {
+      "en": "Soybean",
+      "hi": "सोयाबीन",
+      "pa": "ਸੋਇਆਬੀਨ"
+    },
+    "Groundnut": {
+      "en": "Groundnut",
+      "hi": "मूंगफली",
+      "pa": "ਮੂੰਗਫਲੀ"
+    },
+    "Chickpea": {
+      "en": "Chickpea",
+      "hi": "चना",
+      "pa": "ਛੋਲੇ"
+    },
+    "Bajra": {
+      "en": "Bajra",
+      "hi": "बाजरा",
+      "pa": "ਬਾਜਰਾ"
+    },
+    "Barley": {
+      "en": "Barley",
+      "hi": "जौ",
+      "pa": "ਜੌਂ"
+    },
+    "Sunflower": {
+      "en": "Sunflower",
+      "hi": "सूरजमुखी",
+      "pa": "ਸੂਰਜਮੁਖੀ"
+    }
+  },
+  "seasons": {
+    "Rabi": {
+      "en": "Rabi",
+      "hi": "रबी",
+      "pa": "ਹਾੜ੍ਹੀ (ਰਬੀ)"
+    },
+    "Kharif": {
+      "en": "Kharif",
+      "hi": "खरीफ",
+      "pa": "ਸਾਉਣੀ (ਖ਼ਰੀਫ਼)"
+    },
+    "Zaid": {
+      "en": "Zaid",
+      "hi": "जायद",
+      "pa": "ਜ਼ਾਇਦ"
+    }
+  },
+  "soils": {
+    "Alluvial": {
+      "en": "Alluvial",
+      "hi": "दोमट / जलोढ़ मिट्टी",
+      "pa": "ਦੋਮਟ / ਜਲੋਢ ਮਿੱਟੀ"
+    },
+    "Black": {
+      "en": "Black",
+      "hi": "काली मिट्टी",
+      "pa": "ਕਾਲੀ ਮਿੱਟੀ"
+    },
+    "Red": {
+      "en": "Red",
+      "hi": "लाल मिट्टी",
+      "pa": "ਲਾਲ ਮਿੱਟੀ"
+    },
+    "Sandy": {
+      "en": "Sandy",
+      "hi": "रेतीली / बलुई मिट्टी",
+      "pa": "ਰੇਤਲੀ ਮਿੱਟੀ"
+    },
+    "Clay": {
+      "en": "Clay",
+      "hi": "चिकनी मिट्टी",
+      "pa": "ਚੀਕਣੀ ਮਿੱਟੀ"
+    }
+  },
+  "states": {
+    "Punjab": {
+      "en": "Punjab",
+      "hi": "पंजाब",
+      "pa": "ਪੰਜਾਬ"
+    },
+    "Haryana": {
+      "en": "Haryana",
+      "hi": "हरियाणा",
+      "pa": "ਹਰਿਆਣਾ"
+    },
+    "Uttar Pradesh": {
+      "en": "Uttar Pradesh",
+      "hi": "उत्तर प्रदेश",
+      "pa": "ਉੱਤਰ ਪ੍ਰਦੇਸ਼"
+    },
+    "Rajasthan": {
+      "en": "Rajasthan",
+      "hi": "राजस्थान",
+      "pa": "ਰਾਜਸਥਾਨ"
+    },
+    "Madhya Pradesh": {
+      "en": "Madhya Pradesh",
+      "hi": "मध्य प्रदेश",
+      "pa": "ਮੱਧ ਪ੍ਰਦੇਸ਼"
+    },
+    "Maharashtra": {
+      "en": "Maharashtra",
+      "hi": "महाराष्ट्र",
+      "pa": "ਮਹਾਰਾਸ਼ਟਰ"
+    },
+    "Gujarat": {
+      "en": "Gujarat",
+      "hi": "गुजरात",
+      "pa": "ਗੁਜਰਾਤ"
+    }
+  }
+}

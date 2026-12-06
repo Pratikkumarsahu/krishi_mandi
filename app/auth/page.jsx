@@ -19,10 +19,13 @@ import { Button } from "@/components/ui/button";
 import { InputField } from "@/components/ui/input";
 import { SurfaceReveal } from "@/components/ui/motion-primitives";
 import { HarvestIllustration } from "@/components/cards/HarvestIllustration";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useTranslation } from "@/components/LanguageProvider";
 
 export default function AuthPage() {
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
+  const { t, tApiError } = useTranslation();
 
   const [mode, setMode] = useState("login");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,7 +55,7 @@ export default function AuthPage() {
     setInfoMessage("");
 
     if (!loginEmail.trim() || !loginPassword) {
-      setErrorMessage("Please enter both your email and password.");
+      setErrorMessage(t("errors.authMissingFields"));
       return;
     }
 
@@ -69,7 +72,7 @@ export default function AuthPage() {
 
       const data = await response.json();
       if (!response.ok) {
-        setErrorMessage(data?.error || "Unable to log in. Please check your details.");
+        setErrorMessage(tApiError(data?.error, "errors.authLoginFailed"));
         return;
       }
 
@@ -78,7 +81,7 @@ export default function AuthPage() {
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setErrorMessage("Network error while logging in. Please try again.");
+      setErrorMessage(t("errors.authLoginNetwork"));
     } finally {
       setIsSubmitting(false);
     }
@@ -91,22 +94,22 @@ export default function AuthPage() {
     setInfoMessage("");
 
     if (!signupName.trim()) {
-      setErrorMessage("Please enter your full name.");
+      setErrorMessage(t("errors.authNameRequired"));
       return;
     }
 
     if (!signupEmail.trim()) {
-      setErrorMessage("Please enter a valid email address.");
+      setErrorMessage(t("errors.authEmailInvalid"));
       return;
     }
 
     if (signupPassword.length < 6) {
-      setErrorMessage("Password must be at least 6 characters long.");
+      setErrorMessage(t("errors.authPasswordMin"));
       return;
     }
 
     if (signupPassword !== signupConfirm) {
-      setErrorMessage("Passwords do not match. Please re-enter them.");
+      setErrorMessage(t("errors.authPasswordMismatch"));
       return;
     }
 
@@ -124,7 +127,7 @@ export default function AuthPage() {
 
       const data = await response.json();
       if (!response.ok) {
-        setErrorMessage(data?.error || "Unable to create account. Please try again.");
+        setErrorMessage(tApiError(data?.error, "errors.authSignupFailed"));
         return;
       }
 
@@ -133,7 +136,7 @@ export default function AuthPage() {
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setErrorMessage("Network error while creating your account. Please try again.");
+      setErrorMessage(t("errors.authSignupNetwork"));
     } finally {
       setIsSubmitting(false);
     }
@@ -169,11 +172,13 @@ export default function AuthPage() {
 
           <div className="flex flex-col gap-gutter-md relative z-10">
             <span className="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full glass-panel font-label text-label-sm text-harvest-gold">
-              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              Krishi Mandi • Kisan Account
+              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+              {t("auth.kisanBadge")}
             </span>
             <h1 className="font-headline text-display-md-mobile md:text-headline-lg text-on-forest-green text-balance">
-              Every harvest deserves the <span className="text-harvest-gold">fairest mandi price</span>.
+              {t("auth.heroTitleStart")}
+              <span className="text-harvest-gold">{t("auth.heroTitleHighlight")}</span>
+              {t("auth.heroTitleEnd")}
             </h1>
           </div>
 
@@ -184,17 +189,16 @@ export default function AuthPage() {
           {/* Farmer Quote */}
           <blockquote className="glass-panel rounded-xl p-gutter-md flex flex-col gap-gutter-sm relative z-10">
             <p className="font-body text-body-md text-on-forest-green text-pretty">
-              &quot;When farmers know the real mandi rate before leaving the village, every quintal
-              earns its true worth.&quot;
+              {t("auth.quoteText")}
             </p>
             <footer className="flex items-center gap-gutter-sm">
               <span className="w-8 h-8 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-sm flex items-center justify-center shrink-0">
                 RP
               </span>
               <div>
-                <p className="font-label text-label-sm text-harvest-gold">Ramesh Patidar</p>
+                <p className="font-label text-label-sm text-harvest-gold">{t("auth.quoteAuthor")}</p>
                 <p className="font-label text-label-sm text-dark-on-surface-variant">
-                  Wheat Farmer • Sehore, MP
+                  {t("auth.quoteRole")}
                 </p>
               </div>
             </footer>
@@ -203,55 +207,61 @@ export default function AuthPage() {
 
         {/* Right Form Panel: Cream Card with Login & Sign up Tabs */}
         <section className="lg:col-span-7 p-gutter-lg md:p-gutter-xl flex flex-col justify-center gap-gutter-md bg-light-surface-container-low">
-          {/* Mode Switcher Tabs */}
-          <div
-            className="flex items-center gap-gutter-xs p-1 rounded-full bg-light-surface-container-high self-start"
-            role="tablist"
-            aria-label="Authentication mode"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "login"}
-              onClick={() => switchMode("login")}
-              className={`px-gutter-lg py-2 rounded-full font-label text-label-lg transition-colors duration-state-change ${
-                mode === "login"
-                  ? "bg-forest-green text-on-forest-green"
-                  : "text-light-on-surface-variant hover:text-forest-green"
-              }`}
+          {/* Top Row: Mode Switcher Tabs + Corner Language Switcher */}
+          <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div
+              className="flex flex-wrap items-center gap-gutter-xs p-1 rounded-full bg-light-surface-container-high self-start"
+              role="tablist"
+              aria-label={t("auth.tabAria")}
             >
-              Login
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "signup"}
-              onClick={() => switchMode("signup")}
-              className={`px-gutter-lg py-2 rounded-full font-label text-label-lg transition-colors duration-state-change ${
-                mode === "signup"
-                  ? "bg-forest-green text-on-forest-green"
-                  : "text-light-on-surface-variant hover:text-forest-green"
-              }`}
-            >
-              Sign up
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "login"}
+                onClick={() => switchMode("login")}
+                className={`px-gutter-lg py-2 rounded-full font-label text-label-lg transition-colors duration-state-change ${
+                  mode === "login"
+                    ? "bg-forest-green text-on-forest-green"
+                    : "text-light-on-surface-variant hover:text-forest-green"
+                }`}
+              >
+                {t("auth.loginTab")}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "signup"}
+                onClick={() => switchMode("signup")}
+                className={`px-gutter-lg py-2 rounded-full font-label text-label-lg transition-colors duration-state-change ${
+                  mode === "signup"
+                    ? "bg-forest-green text-on-forest-green"
+                    : "text-light-on-surface-variant hover:text-forest-green"
+                }`}
+              >
+                {t("auth.signupTab")}
+              </button>
+            </div>
+
+            <LanguageSwitcher surface="light" variant="segmented" />
           </div>
 
           {mode === "login" ? (
             <form onSubmit={handleLoginSubmit} className="flex flex-col gap-gutter-md" noValidate>
               <div>
-                <h2 className="font-headline text-headline-md text-forest-green">Welcome back</h2>
+                <h2 className="font-headline text-headline-md text-forest-green">
+                  {t("auth.welcomeBack")}
+                </h2>
                 <p className="font-body text-body-md text-light-on-surface-variant mt-1">
-                  Sign in to check your saved mandis and AI selling alerts.
+                  {t("auth.loginSubtitle")}
                 </p>
               </div>
 
               <InputField
                 id="login-email"
                 type="email"
-                label="Email"
+                label={t("auth.emailLabel")}
                 icon={Mail}
-                placeholder="ramesh.patidar@kisan.in"
+                placeholder={t("auth.loginEmailPlaceholder")}
                 autoComplete="email"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
@@ -262,9 +272,9 @@ export default function AuthPage() {
               <InputField
                 id="login-password"
                 type="password"
-                label="Password"
+                label={t("auth.passwordLabel")}
                 icon={Lock}
-                placeholder="Enter your password"
+                placeholder={t("auth.loginPasswordPlaceholder")}
                 autoComplete="current-password"
                 value={loginPassword}
                 onChange={(e) => setLoginPassword(e.target.value)}
@@ -275,7 +285,7 @@ export default function AuthPage() {
                     href="#forgot"
                     className="font-label text-label-sm text-light-secondary hover:underline"
                   >
-                    Forgot password?
+                    {t("auth.forgotPassword")}
                   </Link>
                 }
               />
@@ -300,11 +310,11 @@ export default function AuthPage() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    <span>Signing in...</span>
+                    <span>{t("auth.signingIn")}</span>
                   </>
                 ) : (
                   <>
-                    <span>Login to Krishi Mandi</span>
+                    <span>{t("auth.loginBtn")}</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </>
                 )}
@@ -314,10 +324,10 @@ export default function AuthPage() {
             <form onSubmit={handleSignupSubmit} className="flex flex-col gap-gutter-md" noValidate>
               <div>
                 <h2 className="font-headline text-headline-md text-forest-green">
-                  Create your account
+                  {t("auth.createAccountTitle")}
                 </h2>
                 <p className="font-body text-body-md text-light-on-surface-variant mt-1">
-                  Join 4.8 lakh+ farmers tracking live mandi rates.
+                  {t("auth.signupSubtitle")}
                 </p>
               </div>
 
@@ -325,8 +335,8 @@ export default function AuthPage() {
                 <InputField
                   id="signup-name"
                   type="text"
-                  label="Full name"
-                  placeholder="e.g. Rajesh Patel"
+                  label={t("auth.fullNameLabel")}
+                  placeholder={t("auth.fullNamePlaceholder")}
                   autoComplete="name"
                   value={signupName}
                   onChange={(e) => setSignupName(e.target.value)}
@@ -337,9 +347,9 @@ export default function AuthPage() {
                 <InputField
                   id="signup-email"
                   type="email"
-                  label="Email"
+                  label={t("auth.emailLabel")}
                   icon={Mail}
-                  placeholder="you@kisan.in"
+                  placeholder={t("auth.signupEmailPlaceholder")}
                   autoComplete="email"
                   value={signupEmail}
                   onChange={(e) => setSignupEmail(e.target.value)}
@@ -352,9 +362,9 @@ export default function AuthPage() {
                 <InputField
                   id="signup-password"
                   type="password"
-                  label="Password"
+                  label={t("auth.passwordLabel")}
                   icon={Lock}
-                  placeholder="Min. 6 characters"
+                  placeholder={t("auth.signupPasswordPlaceholder")}
                   autoComplete="new-password"
                   value={signupPassword}
                   onChange={(e) => setSignupPassword(e.target.value)}
@@ -365,9 +375,9 @@ export default function AuthPage() {
                 <InputField
                   id="signup-confirm"
                   type="password"
-                  label="Confirm password"
+                  label={t("auth.confirmPasswordLabel")}
                   icon={Lock}
-                  placeholder="Repeat password"
+                  placeholder={t("auth.confirmPasswordPlaceholder")}
                   autoComplete="new-password"
                   value={signupConfirm}
                   onChange={(e) => setSignupConfirm(e.target.value)}
@@ -396,11 +406,11 @@ export default function AuthPage() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    <span>Creating account...</span>
+                    <span>{t("auth.creatingAccount")}</span>
                   </>
                 ) : (
                   <>
-                    <span>Create Account</span>
+                    <span>{t("auth.createAccountBtn")}</span>
                     <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                   </>
                 )}
@@ -420,8 +430,8 @@ export default function AuthPage() {
           {/* Divider + Google-style Secondary Button */}
           <div className="flex items-center gap-gutter-sm">
             <span className="flex-1 h-px bg-light-outline-variant/60" />
-            <span className="font-label text-label-sm text-light-on-surface-variant">
-              or continue with
+            <span className="font-label text-label-sm text-light-on-surface-variant text-center">
+              {t("auth.orContinueWith")}
             </span>
             <span className="flex-1 h-px bg-light-outline-variant/60" />
           </div>
@@ -431,9 +441,7 @@ export default function AuthPage() {
             variant="creamOutline"
             size="pill"
             className="w-full"
-            onClick={() =>
-              setInfoMessage("Google Sign-In is not configured yet—please sign in with email.")
-            }
+            onClick={() => setInfoMessage(t("auth.googleNotConfigured"))}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -453,19 +461,19 @@ export default function AuthPage() {
                 d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
               />
             </svg>
-            <span>Continue with Google</span>
+            <span>{t("auth.continueWithGoogle")}</span>
           </Button>
 
           <p className="font-label text-label-sm text-light-on-surface-variant text-center pt-gutter-xs">
-            By continuing, you agree to Krishi Mandi&apos;s{" "}
+            {t("auth.legalPrefix")}
             <Link href="#terms" className="text-forest-green underline">
-              Terms
-            </Link>{" "}
-            and{" "}
-            <Link href="#privacy" className="text-forest-green underline">
-              Privacy Policy
+              {t("auth.termsLink")}
             </Link>
-            .
+            {t("auth.legalAnd")}
+            <Link href="#privacy" className="text-forest-green underline">
+              {t("auth.privacyLink")}
+            </Link>
+            {t("auth.legalSuffix")}
           </p>
         </section>
       </SurfaceReveal>

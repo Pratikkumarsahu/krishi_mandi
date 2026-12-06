@@ -3,6 +3,7 @@
 import { useRef, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { useInView, useReducedMotion } from "framer-motion";
+import { useTranslation } from "@/components/LanguageProvider";
 import { HeroStageFallback } from "@/components/three/HeroStageFallback";
 
 const HeroGlobeScene = dynamic(() => import("./HeroGlobeScene"), {
@@ -32,6 +33,7 @@ function getServerSnapshot() {
 }
 
 export function HeroWheatStage() {
+  const { t } = useTranslation();
   const containerRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
   const isInView = useInView(containerRef, { amount: 0.05 });
@@ -54,9 +56,9 @@ export function HeroWheatStage() {
       {showInteractive3D ? (
         <div className="w-full h-full relative z-10">
           <HeroGlobeScene isInView={isInView} />
-          <div className="pointer-events-none absolute bottom-3 inset-x-0 flex justify-center">
-            <span className="px-3 py-1 rounded-full bg-dark-surface-container-low/85 border border-harvest-gold/30 font-label text-label-sm text-harvest-gold">
-              Fresh from the field • Move cursor to explore
+          <div className="pointer-events-none absolute bottom-3 inset-x-3 flex justify-center">
+            <span className="px-3 py-1 rounded-full bg-dark-surface-container-low/85 border border-harvest-gold/30 font-label text-label-sm text-harvest-gold text-center max-w-full leading-snug">
+              {t("common.freshFromFieldCaption")}
             </span>
           </div>
         </div>

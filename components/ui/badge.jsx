@@ -4,7 +4,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "cn";
 
 const badgeVariants = cva(
-  "group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full border border-transparent px-3 py-1 font-label text-label-sm whitespace-nowrap transition-colors duration-state-change [&>svg]:pointer-events-none [&>svg]:size-3.5",
+  "group/badge inline-flex w-fit max-w-full shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full border border-transparent px-3 py-1 font-label text-label-sm text-center leading-snug transition-colors duration-state-change [&>svg]:pointer-events-none [&>svg]:size-3.5",
   {
     variants: {
       variant: {

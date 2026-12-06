@@ -29,7 +29,7 @@ export function PriceCard({
       glareColor={featured ? "rgba(242, 179, 61, 0.2)" : "rgba(63, 163, 77, 0.12)"}
     >
       <Card variant={featured ? "featured" : "elevated"} className="w-full justify-between">
-        <header className="flex items-start justify-between gap-gutter-sm">
+        <header className="flex flex-wrap items-start justify-between gap-gutter-sm">
           {label ? (
             <span
               className={`font-label text-label-sm uppercase ${
@@ -39,10 +39,12 @@ export function PriceCard({
               {label}
             </span>
           ) : (
-            <div>
-              <h3 className="font-title text-title-md text-forest-green">{title}</h3>
+            <div className="min-w-0">
+              <h3 className="font-title text-title-md text-forest-green break-words">{title}</h3>
               {subtitle && (
-                <p className="font-body text-body-md text-light-on-surface-variant">{subtitle}</p>
+                <p className="font-body text-body-md text-light-on-surface-variant break-words">
+                  {subtitle}
+                </p>
               )}
             </div>
           )}
@@ -61,7 +63,7 @@ export function PriceCard({
 
         <div>
           <p
-            className={`font-mono ${
+            className={`font-mono leading-tight break-words ${
               label ? "text-display-md-mobile md:text-display-md" : "text-mono-lg"
             } ${featured ? "text-harvest-gold" : "text-forest-green"}`}
           >

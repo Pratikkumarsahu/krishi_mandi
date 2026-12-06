@@ -3,7 +3,7 @@ import { cva } from "class-variance-authority";
 import { cn } from "cn";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding font-label text-label-lg whitespace-nowrap transition-all duration-state-change ease-state-change outline-none select-none focus-visible:border-forest-green focus-visible:ring-2 focus-visible:ring-harvest-gold/60 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center border border-transparent bg-clip-padding font-label text-label-lg text-center max-w-full transition-all duration-state-change ease-state-change outline-none select-none focus-visible:border-forest-green focus-visible:ring-2 focus-visible:ring-harvest-gold/60 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -31,12 +31,12 @@ const buttonVariants = cva(
         link: "rounded-lg text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-10 gap-gutter-xs px-gutter-lg py-2.5",
+        default: "min-h-10 gap-gutter-xs px-gutter-lg py-2.5",
         pill: "gap-gutter-xs px-gutter-lg py-2.5",
         tile: "gap-gutter-sm px-gutter-lg py-3",
-        sm: "h-8 gap-1 px-3 text-label-sm",
-        lg: "h-11 gap-gutter-sm px-gutter-xl py-3",
-        xs: "h-6 gap-1 px-2 text-xs",
+        sm: "min-h-8 gap-1 px-3 py-1.5 text-label-sm",
+        lg: "min-h-11 gap-gutter-sm px-gutter-xl py-3",
+        xs: "min-h-6 gap-1 px-2 py-1 text-xs",
         icon: "size-10 rounded-full",
       },
     },

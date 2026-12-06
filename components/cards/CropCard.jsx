@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { TiltCard } from "@/components/ui/tilt-card";
+import { useTranslation } from "@/components/LanguageProvider";
 
 const RING_RADIUS = 22;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -35,7 +36,9 @@ export function CropCard({
   landAcres,
   reason,
 }) {
+  const { t, tCrop } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
+  const displayName = tCrop(name);
   const clampedScore = Math.min(100, Math.max(0, Number(score) || 0));
   const targetOffset = Number(
     (RING_CIRCUMFERENCE * (1 - clampedScore / 100)).toFixed(1)
@@ -48,17 +51,19 @@ export function CropCard({
     <TiltCard className="w-full flex">
       <Card variant="interactive" className="w-full justify-between">
         <header className="flex items-center justify-between gap-gutter-sm">
-          <div className="flex items-center gap-gutter-sm">
+          <div className="flex items-center gap-gutter-sm min-w-0">
             <span
               className={`w-11 h-11 rounded-xl flex items-center justify-center text-headline-md shrink-0 ${iconBox}`}
               aria-hidden="true"
             >
               {emoji}
             </span>
-            <div>
-              <h3 className="font-title text-title-lg text-forest-green">{name}</h3>
+            <div className="min-w-0">
+              <h3 className="font-title text-title-lg text-forest-green break-words">
+                {displayName}
+              </h3>
               <p className="font-label text-label-sm text-light-on-surface-variant">
-                Duration: {durationDays} days
+                {t("insights.cropCardDuration", { days: durationDays })}
               </p>
             </div>
           </div>
@@ -66,7 +71,7 @@ export function CropCard({
           {/* Animated Suitability Score Ring */}
           <div
             className="relative w-14 h-14 flex items-center justify-center shrink-0"
-            aria-label={`${clampedScore}% suitability`}
+            aria-label={t("insights.cropCardSuitabilityAria", { score: clampedScore })}
           >
             <svg className="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
               <circle
@@ -113,9 +118,9 @@ export function CropCard({
         </header>
 
         <div className="bg-light-surface-container-low rounded-xl p-gutter-md flex flex-col gap-1.5">
-          <div className="flex items-center justify-between gap-gutter-sm">
+          <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
             <span className="font-label text-label-sm text-light-on-surface-variant">
-              Expected profit / acre
+              {t("insights.cropCardExpectedProfit")}
             </span>
             <NumberTicker
               value={Math.abs(profitPerAcre)}
@@ -124,9 +129,9 @@ export function CropCard({
             />
           </div>
           {landAcres && (
-            <div className="flex items-center justify-between gap-gutter-sm pt-1 border-t border-light-outline-variant/40">
+            <div className="flex flex-wrap items-center justify-between gap-gutter-sm pt-1 border-t border-light-outline-variant/40">
               <span className="font-label text-label-sm text-light-on-surface-variant">
-                Full land ({landAcres} acres)
+                {t("insights.cropCardFullLand", { acres: landAcres })}
               </span>
               <NumberTicker
                 value={Math.abs(totalProfit)}

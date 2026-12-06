@@ -4,8 +4,7 @@ import { getAuthenticatedUser } from "@/lib/auth";
 import { getPrices } from "@/lib/prices";
 import { getTrend } from "@/lib/forecast";
 import { buildCropFallbackReason, generateExplanation } from "@/lib/ai";
-
-const DISCLAIMER = "Estimates are based on past prices and are not guaranteed.";
+import { normalizeLang, tSeason, tSoil, translate } from "@/lib/i18n";
 
 function aggregateDailySeries(records) {
   const byDate = new Map();
@@ -59,6 +58,7 @@ export async function POST(request) {
     const soilType = typeof body?.soilType === "string" ? body.soilType.trim() : "";
     const season = typeof body?.season === "string" ? body.season.trim() : "";
     const landAcres = Number(body?.landAcres);
+    const lang = normalizeLang(body?.lang);
 
     if (!state || !soilType || !season || !Number.isFinite(landAcres) || landAcres < 0.1) {
       return NextResponse.json(
@@ -78,7 +78,10 @@ export async function POST(request) {
     // If no exact match exists, pick closest matches (season first, then soil)
     if (candidates.length === 0) {
       isClosestMatch = true;
-      note = `No exact match for ${soilType} soil in ${season} season — showing closest suitable crops.`;
+      note = translate(lang, "insights.closestMatchNote", {
+        soil: tSoil(soilType, lang),
+        season: tSeason(season, lang),
+      });
 
       const seasonOnly = cropsCatalog.filter((item) => matchesSeason(item.seasons, season));
       const soilOnly = cropsCatalog.filter((item) => matchesSoil(item.suitableSoils, soilType));
@@ -162,7 +165,7 @@ export async function POST(request) {
           "en-IN"
         )} per acre, and growing tip: ${item.tip}`;
 
-        const aiReason = await generateExplanation(prompt);
+        const aiReason = await generateExplanation(prompt, lang);
         if (aiReason) anyAi = true;
 
         const reason =
@@ -172,6 +175,7 @@ export async function POST(request) {
             soilType,
             season,
             modalPrice: item.modalPrice,
+            lang,
           });
 
         return {
@@ -198,7 +202,7 @@ export async function POST(request) {
         aiGenerated: anyAi,
         isClosestMatch,
         note,
-        disclaimer: DISCLAIMER,
+        disclaimer: translate(lang, "common.disclaimer"),
       },
       { status: 200 }
     );

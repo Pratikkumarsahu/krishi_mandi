@@ -4,6 +4,7 @@ import * as React from "react";
 import { Input as InputPrimitive } from "@base-ui/react/input";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "cn";
+import { useTranslation } from "@/components/LanguageProvider";
 
 function Input({ className, type, ...props }) {
   return (
@@ -29,6 +30,7 @@ function InputField({
   inputClassName,
   ...props
 }) {
+  const { t } = useTranslation();
   const [showPassword, setShowPassword] = React.useState(false);
   const isPassword = type === "password";
   const resolvedType = isPassword && showPassword ? "text" : type;
@@ -66,7 +68,7 @@ function InputField({
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-label={showPassword ? t("common.hidePassword") : t("common.showPassword")}
             className="absolute right-3 text-light-on-surface-variant hover:text-forest-green transition-colors duration-state-change"
           >
             {showPassword ? (
