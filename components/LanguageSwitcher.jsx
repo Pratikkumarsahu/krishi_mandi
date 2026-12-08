@@ -40,10 +40,10 @@ export function LanguageSwitcher({
       }
     };
 
-    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [variant, menuOpen]);
@@ -67,17 +67,17 @@ export function LanguageSwitcher({
           aria-label={`${t("common.languageLabel")}: ${activeOption.nativeName}`}
           onClick={() => setMenuOpen((prev) => !prev)}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-label text-label-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-harvest-gold/60",
+            "inline-flex items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 py-1 sm:py-1.5 font-label text-xs sm:text-label-sm touch-manipulation cursor-pointer transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-harvest-gold/60",
             surface === "dark"
               ? "bg-forest-surface-glass text-harvest-gold border border-dark-outline-variant hover:border-harvest-gold/60"
               : "bg-light-surface-container-lowest text-forest-green border border-light-outline-variant hover:border-forest-green"
           )}
         >
-          <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <Globe className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
           <span>{activeOption.shortLabel}</span>
           <ChevronDown
             className={cn(
-              "w-3.5 h-3.5 transition-transform duration-state-change",
+              "w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-state-change",
               menuOpen && "rotate-180"
             )}
             aria-hidden="true"
@@ -89,7 +89,7 @@ export function LanguageSwitcher({
             role="listbox"
             aria-label={t("common.languageLabel")}
             className={cn(
-              "absolute right-0 top-full mt-2 min-w-40 rounded-2xl p-1.5 shadow-xl z-50 flex flex-col gap-1 border",
+              "absolute left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-0 top-full mt-2 w-40 max-w-[calc(100vw-1rem)] rounded-2xl p-1.5 shadow-xl z-50 flex flex-col gap-1 border",
               surface === "dark"
                 ? "bg-forest-green border-dark-outline-variant text-on-forest-green"
                 : "bg-light-surface-container-lowest border-light-outline-variant text-forest-green"
@@ -108,7 +108,7 @@ export function LanguageSwitcher({
                     setMenuOpen(false);
                   }}
                   className={cn(
-                    "w-full flex items-center justify-between gap-gutter-sm px-3 py-2 rounded-xl font-label text-label-sm transition-colors duration-state-change text-left",
+                    "w-full flex items-center justify-between gap-gutter-sm px-3 py-2.5 rounded-xl font-label text-label-sm touch-manipulation cursor-pointer transition-colors duration-state-change text-left",
                     isActive
                       ? "bg-harvest-gold text-on-harvest-gold"
                       : surface === "dark"

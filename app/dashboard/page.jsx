@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -59,6 +59,7 @@ export default function DashboardPage() {
   const [source, setSource] = useState("sample");
   const [isLoadingPrices, setIsLoadingPrices] = useState(true);
   const [priceErrorKey, setPriceErrorKey] = useState("");
+  const priceReqIdRef = useRef(0);
 
   // Recent searches states
   const [recentSearches, setRecentSearches] = useState([]);
@@ -80,9 +81,9 @@ export default function DashboardPage() {
     setFormDistrict(nextDistricts[0] || "");
   };
 
-  // Load current prices + nearby markets from our API routes
+  // Load current prices + nearby markets from our API routes with stale-request cancellation
   const loadPricesAndMarkets = useCallback(async ({ crop, state, district }) => {
-    setPriceErrorKey("");
+    const reqId = ++priceReqIdRef.current;
     try {
       const qs = new URLSearchParams({ crop, state, district }).toString();
       const [priceRes, marketRes] = await Promise.all([
@@ -90,8 +91,12 @@ export default function DashboardPage() {
         fetch(`/api/markets/nearby?${qs}`, { cache: "no-store" }),
       ]);
 
+      if (reqId !== priceReqIdRef.current) return;
+
       const priceJson = await priceRes.json();
       const marketJson = await marketRes.json();
+
+      if (reqId !== priceReqIdRef.current) return;
 
       if (!priceRes.ok) {
         setPriceErrorKey("errors.pricesLoadFailed");
@@ -100,43 +105,32 @@ export default function DashboardPage() {
         return;
       }
 
+      setPriceErrorKey("");
       setCurrentData(priceJson);
       setSource(priceJson?.source || marketJson?.source || "sample");
       setMarkets(Array.isArray(marketJson?.markets) ? marketJson.markets.slice(0, 3) : []);
     } catch {
-      setPriceErrorKey("errors.pricesNetwork");
-      setCurrentData(null);
-      setMarkets([]);
+      if (reqId === priceReqIdRef.current) {
+        setPriceErrorKey("errors.pricesNetwork");
+        setCurrentData(null);
+        setMarkets([]);
+      }
     } finally {
-      setIsLoadingPrices(false);
+      if (reqId === priceReqIdRef.current) {
+        setIsLoadingPrices(false);
+      }
     }
   }, []);
 
-  // Load initial user name, recent searches, and default farm prices
+  // Load initial logged-in farmer name and recent saved searches once on mount
   useEffect(() => {
     let active = true;
 
-    async function initDashboard() {
+    async function loadUserAndSearches() {
       try {
-        const [meRes, searchesRes, priceRes, marketRes] = await Promise.all([
+        const [meRes, searchesRes] = await Promise.all([
           fetch("/api/auth/me", { cache: "no-store" }),
           fetch("/api/searches", { cache: "no-store" }),
-          fetch(
-            `/api/prices/current?${new URLSearchParams({
-              crop: farm.crop,
-              state: farm.state,
-              district: farm.district,
-            }).toString()}`,
-            { cache: "no-store" }
-          ),
-          fetch(
-            `/api/markets/nearby?${new URLSearchParams({
-              crop: farm.crop,
-              state: farm.state,
-              district: farm.district,
-            }).toString()}`,
-            { cache: "no-store" }
-          ),
         ]);
 
         if (!active) return;
@@ -156,34 +150,39 @@ export default function DashboardPage() {
             setHasSavedFarm(true);
           }
         }
-        setIsLoadingSearches(false);
-
-        const priceJson = await priceRes.json();
-        const marketJson = await marketRes.json();
-        if (!priceRes.ok) {
-          setPriceErrorKey("errors.pricesLoadFailed");
-        } else {
-          setCurrentData(priceJson);
-          setSource(priceJson?.source || marketJson?.source || "sample");
-          setMarkets(Array.isArray(marketJson?.markets) ? marketJson.markets.slice(0, 3) : []);
-        }
       } catch {
-        if (active) {
-          setPriceErrorKey("errors.dashboardLoadFailed");
-        }
+        // Non-blocking background metadata load
       } finally {
         if (active) {
-          setIsLoadingPrices(false);
           setIsLoadingSearches(false);
         }
       }
     }
 
-    initDashboard();
+    loadUserAndSearches();
     return () => {
       active = false;
     };
-  }, [farm.crop, farm.state, farm.district, setHasSavedFarm]);
+  }, [setHasSavedFarm]);
+
+  // Fetch current prices and nearby markets whenever active farm selection changes
+  useEffect(() => {
+    let active = true;
+
+    async function syncPricesAndMarkets() {
+      if (!active) return;
+      await loadPricesAndMarkets({
+        crop: farm.crop,
+        state: farm.state,
+        district: farm.district,
+      });
+    }
+
+    syncPricesAndMarkets();
+    return () => {
+      active = false;
+    };
+  }, [farm.crop, farm.state, farm.district, loadPricesAndMarkets]);
 
   // Save search to MongoDB and refresh prices on form submission
   const handleSubmit = async (event) => {
@@ -197,10 +196,20 @@ export default function DashboardPage() {
       landAcres: formAcres || "1",
     };
 
+    const sameLookup =
+      nextFarm.crop === farm.crop &&
+      nextFarm.state === farm.state &&
+      nextFarm.district === farm.district;
+
     setIsSubmitting(true);
+    setPriceErrorKey("");
     setIsLoadingPrices(true);
     setFarm(nextFarm);
     setHasSavedFarm(true);
+
+    if (sameLookup) {
+      loadPricesAndMarkets(nextFarm);
+    }
 
     try {
       const saveRes = await fetch("/api/searches", {
@@ -224,12 +233,10 @@ export default function DashboardPage() {
     } finally {
       setIsSubmitting(false);
     }
-
-    await loadPricesAndMarkets(nextFarm);
   };
 
   // Load prices when clicking a saved recent search
-  const handleQuickSelect = async (item) => {
+  const handleQuickSelect = (item) => {
     setFormState(item.state);
     setFormDistrict(item.district);
     setFormCrop(item.crop);
@@ -246,10 +253,19 @@ export default function DashboardPage() {
       landAcres: String(item.landAcres),
     };
 
+    const sameLookup =
+      nextFarm.crop === farm.crop &&
+      nextFarm.state === farm.state &&
+      nextFarm.district === farm.district;
+
+    setPriceErrorKey("");
     setIsLoadingPrices(true);
     setFarm(nextFarm);
     setHasSavedFarm(true);
-    await loadPricesAndMarkets(nextFarm);
+
+    if (sameLookup) {
+      loadPricesAndMarkets(nextFarm);
+    }
   };
 
   const displayFarmerName = farmerName || t("dashboard.defaultFarmerName");

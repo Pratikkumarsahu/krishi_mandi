@@ -37,7 +37,7 @@ export async function GET(request) {
       );
     }
 
-    // 3. Fetch live, cached, or sample price records
+    // 3. Fetch live, cached, or sample current price records
     const { data, source } = await getPrices({
       crop,
       state,
@@ -62,7 +62,7 @@ export async function GET(request) {
       );
     }
 
-    // 4. Group records by ISO date to find the latest day and previous day
+    // 4. Group records by ISO date to find the latest day
     const byDate = new Map();
     for (const rec of data) {
       if (!byDate.has(rec.date)) byDate.set(rec.date, []);
@@ -77,17 +77,36 @@ export async function GET(request) {
     const maxPrice = Math.max(...latestRecords.map((r) => r.maxPrice));
     const modalPrice = avg(latestRecords.map((r) => r.modalPrice));
 
-    // Compare against the previous available day (or 7 days prior if available)
+    // Compare against the previous available day (using 14d history if live feed returned 1 date)
     let changePercent = 0;
     let minChangePercent = 0;
     let maxChangePercent = 0;
 
+    let compareRecords = null;
     if (sortedDates.length >= 2) {
       const prevDate = sortedDates[sortedDates.length - 2];
-      const prevRecords = byDate.get(prevDate);
-      const prevModal = avg(prevRecords.map((r) => r.modalPrice));
-      const prevMin = Math.min(...prevRecords.map((r) => r.minPrice));
-      const prevMax = Math.max(...prevRecords.map((r) => r.maxPrice));
+      compareRecords = byDate.get(prevDate);
+    } else {
+      const histResult = await getPrices({
+        crop,
+        state,
+        district,
+        days: 14,
+        preferDistrict: true,
+      });
+      const histEarlierDates = Array.from(new Set(histResult.data.map((r) => r.date)))
+        .filter((d) => d < latestDate)
+        .sort();
+      if (histEarlierDates.length > 0) {
+        const prevDate = histEarlierDates[histEarlierDates.length - 1];
+        compareRecords = histResult.data.filter((r) => r.date === prevDate);
+      }
+    }
+
+    if (compareRecords && compareRecords.length > 0) {
+      const prevModal = avg(compareRecords.map((r) => r.modalPrice));
+      const prevMin = Math.min(...compareRecords.map((r) => r.minPrice));
+      const prevMax = Math.max(...compareRecords.map((r) => r.maxPrice));
 
       changePercent = pctChange(modalPrice, prevModal);
       minChangePercent = pctChange(minPrice, prevMin);
@@ -100,7 +119,7 @@ export async function GET(request) {
         source,
         crop,
         state,
-        district: district || latestRecords[0].district,
+        district: latestRecords[0]?.district || district,
         date: latestDate,
         minPrice,
         maxPrice,

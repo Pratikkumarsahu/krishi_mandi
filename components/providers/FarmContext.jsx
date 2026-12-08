@@ -1,22 +1,33 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
+import cropsCatalog from "@/data/crops.json";
 
-export const CROP_OPTIONS = [
-  { value: "Wheat", label: "🌾 Wheat", emoji: "🌾" },
-  { value: "Rice", label: "🍚 Rice", emoji: "🍚" },
-  { value: "Cotton", label: "☁️ Cotton", emoji: "☁️" },
-  { value: "Mustard", label: "🌼 Mustard", emoji: "🌼" },
-];
+export const CROP_OPTIONS = cropsCatalog.map((item) => ({
+  value: item.crop,
+  label: `${item.emoji} ${item.crop}`,
+  emoji: item.emoji,
+}));
 
 export const SOIL_OPTIONS = ["Alluvial", "Black", "Red", "Sandy", "Clay"];
 export const SEASON_OPTIONS = ["Rabi", "Kharif", "Zaid"];
 
 export function getCropEmoji(cropName) {
-  const match = CROP_OPTIONS.find(
-    (c) => c.value.toLowerCase() === String(cropName || "").trim().toLowerCase()
-  );
-  return match ? match.emoji : "🌱";
+  const target = String(cropName || "").trim().toLowerCase();
+  if (!target) return "🌱";
+
+  const exact = CROP_OPTIONS.find((c) => c.value.toLowerCase() === target);
+  if (exact) return exact.emoji;
+
+  if (target.includes("paddy") || target.includes("basmati") || target.includes("rice")) return "🍚";
+  if (target.includes("soy")) return "🌱";
+  if (target.includes("gram") || target.includes("chana")) return "🫘";
+  if (target.includes("kapas") || target.includes("narma") || target.includes("cotton")) return "☁️";
+  if (target.includes("sarson") || target.includes("rapeseed") || target.includes("mustard")) return "🌼";
+  if (target.includes("sweet potato")) return "🍠";
+
+  const partial = CROP_OPTIONS.find((c) => target.includes(c.value.toLowerCase()));
+  return partial ? partial.emoji : "🌱";
 }
 
 const DEFAULT_FARM = {

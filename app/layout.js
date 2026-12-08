@@ -73,7 +73,10 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${fraunces.variable} ${dmSans.variable} ${jetbrainsMono.variable} ${notoSansDevanagari.variable} ${notoSerifDevanagari.variable} ${notoSansGurmukhi.variable} ${notoSerifGurmukhi.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-warm-cream text-on-warm-cream font-body">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-warm-cream text-on-warm-cream font-body"
+      >
         <MotionProvider>
           <LanguageProvider>
             <FarmProvider>

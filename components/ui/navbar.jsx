@@ -83,17 +83,17 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-forest-green/95 backdrop-blur-md border-b border-dark-outline-variant/60">
-      <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-sm md:py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm md:gap-gutter-md">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-gutter-md md:px-page-margin py-2.5 md:py-gutter-md flex flex-nowrap items-center justify-between gap-1.5 sm:gap-2 md:gap-gutter-md">
         <Link
           href="/"
-          className="flex items-center gap-gutter-sm group min-w-0"
+          className="flex items-center gap-1.5 sm:gap-gutter-sm group min-w-0 shrink-0"
           onClick={() => setMobileOpen(false)}
         >
-          <span className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-harvest-gold text-on-harvest-gold flex items-center justify-center shadow-sm transition-transform duration-state-change ease-state-change group-hover:scale-105 shrink-0">
-            <Sprout className="w-5 h-5" aria-hidden="true" />
+          <span className="w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-xl bg-harvest-gold text-on-harvest-gold flex items-center justify-center shadow-sm transition-transform duration-state-change ease-state-change group-hover:scale-105 shrink-0">
+            <Sprout className="w-3.5 h-3.5 sm:w-5 sm:h-5" aria-hidden="true" />
           </span>
           <span className="flex flex-col min-w-0">
-            <span className="font-headline text-title-md md:text-title-lg text-on-forest-green leading-tight">
+            <span className="font-headline text-[15px] sm:text-title-md md:text-title-lg font-bold text-on-forest-green leading-tight whitespace-nowrap">
               {t("common.brandName")}
             </span>
             <span className="font-label text-label-sm text-dark-on-surface-variant hidden sm:block">
@@ -124,7 +124,7 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="flex items-center gap-gutter-xs sm:gap-gutter-sm">
+        <div className="flex items-center gap-1 sm:gap-gutter-sm shrink-0">
           <LanguageSwitcher variant="dropdown" className="sm:hidden" />
           <LanguageSwitcher variant="segmented" className="hidden sm:inline-flex" />
 
@@ -138,26 +138,26 @@ export function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="inline-flex items-center justify-center gap-gutter-xs px-3.5 sm:px-gutter-lg py-2 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-sm sm:text-label-lg shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-2 sm:px-gutter-lg py-1 sm:py-2 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-xs sm:text-label-lg whitespace-nowrap shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 disabled:opacity-60"
               >
-                <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <LogOut className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span>{isLoggingOut ? t("navbar.loggingOut") : t("navbar.logout")}</span>
               </button>
             </div>
           ) : isAuthPage ? (
             <Link
               href="/overview"
-              className="inline-flex items-center justify-center gap-gutter-xs px-3 sm:px-gutter-lg py-2 rounded-full bg-forest-surface-glass text-on-forest-green border border-harvest-gold/40 font-label text-label-sm sm:text-label-lg hover:border-harvest-gold transition-colors duration-state-change"
+              className="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-2 sm:px-gutter-lg py-1 sm:py-2 rounded-full bg-forest-surface-glass text-on-forest-green border border-harvest-gold/40 font-label text-xs sm:text-label-lg whitespace-nowrap hover:border-harvest-gold transition-colors duration-state-change"
             >
-              <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
               <span>{t("navbar.backToMandis")}</span>
             </Link>
           ) : (
             <Link
               href="/auth"
-              className="inline-flex items-center justify-center gap-gutter-xs px-3.5 sm:px-gutter-lg py-2 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-label-sm sm:text-label-lg shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5"
+              className="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-2 sm:px-gutter-lg py-1 sm:py-2 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-xs sm:text-label-lg whitespace-nowrap shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5"
             >
-              <User className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <User className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
               <span>{t("navbar.login")}</span>
             </Link>
           )}
@@ -167,7 +167,7 @@ export function Navbar() {
             aria-label={mobileOpen ? t("navbar.closeMenu") : t("navbar.openMenu")}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant transition-colors duration-state-change hover:border-harvest-gold shrink-0"
+            className="md:hidden inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant transition-colors duration-state-change hover:border-harvest-gold shrink-0"
           >
             {mobileOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
