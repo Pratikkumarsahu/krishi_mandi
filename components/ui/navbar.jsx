@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { href: "/dashboard", key: "navbar.dashboard" },
   { href: "/trends", key: "navbar.trends" },
   { href: "/insights", key: "navbar.insights" },
+  { href: "/planner", key: "navbar.planner" },
 ];
 
 export function Navbar() {
@@ -96,14 +97,14 @@ export function Navbar() {
             <span className="font-headline text-[15px] sm:text-title-md md:text-title-lg font-bold text-on-forest-green leading-tight whitespace-nowrap">
               {t("common.brandName")}
             </span>
-            <span className="font-label text-label-sm text-dark-on-surface-variant hidden sm:block">
+            <span className="font-label text-label-sm text-dark-on-surface-variant hidden xl:block">
               {t("common.brandTagline")}
             </span>
           </span>
         </Link>
 
         <nav
-          className="hidden md:flex flex-wrap items-center justify-center gap-gutter-md lg:gap-gutter-xl"
+          className="hidden lg:flex items-center justify-center gap-gutter-md xl:gap-gutter-xl"
           aria-label={t("navbar.primaryAria")}
         >
           {NAV_LINKS.map((link) => {
@@ -112,7 +113,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`font-label text-label-lg pb-1 transition-colors duration-state-change ease-state-change ${
+                className={`font-label text-label-lg pb-1 whitespace-nowrap transition-colors duration-state-change ease-state-change ${
                   isActive
                     ? "text-harvest-gold border-b-2 border-harvest-gold"
                     : "text-on-forest-green/85 hover:text-harvest-gold"
@@ -167,7 +168,7 @@ export function Navbar() {
             aria-label={mobileOpen ? t("navbar.closeMenu") : t("navbar.openMenu")}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant transition-colors duration-state-change hover:border-harvest-gold shrink-0"
+            className="lg:hidden inline-flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant transition-colors duration-state-change hover:border-harvest-gold shrink-0"
           >
             {mobileOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -185,7 +186,7 @@ export function Navbar() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
-            className="overflow-hidden md:hidden border-t border-dark-outline-variant/50 bg-forest-green"
+            className="overflow-hidden lg:hidden border-t border-dark-outline-variant/50 bg-forest-green"
           >
             <nav
               className="px-gutter-md pb-gutter-md pt-gutter-sm flex flex-col gap-gutter-sm"

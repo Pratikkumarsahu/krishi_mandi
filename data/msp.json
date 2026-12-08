@@ -1,0 +1,21 @@
+{
+  "_comment": "Indicative Minimum Support Price (MSP) / FRP values in INR per quintal. IMPORTANT: Values MUST be verified against the official Government of India (CACP / Ministry of Agriculture) announcement before the demo.",
+  "lastReviewedSeason": "2024-25 / 2025-26 Indicative",
+  "crops": {
+    "Wheat": 2425,
+    "Rice": 2300,
+    "Cotton": 7121,
+    "Mustard": 5950,
+    "Maize": 2225,
+    "Sugarcane": 340,
+    "Potato": null,
+    "Onion": null,
+    "Tomato": null,
+    "Soybean": 4892,
+    "Groundnut": 6783,
+    "Chickpea": 5650,
+    "Bajra": 2625,
+    "Barley": 1980,
+    "Sunflower": 7280
+  }
+}

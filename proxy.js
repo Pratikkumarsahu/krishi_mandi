@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 
 const AUTH_COOKIE_NAME = "krishi_mandi_token";
-const PROTECTED_PREFIXES = ["/dashboard", "/trends", "/insights"];
+const PROTECTED_PREFIXES = ["/dashboard", "/trends", "/insights", "/planner"];
 
 /**
  * Verify a JWT string using `jose` (works in both Edge and Node.js runtimes).
@@ -59,6 +59,7 @@ export const config = {
     "/dashboard/:path*",
     "/trends/:path*",
     "/insights/:path*",
+    "/planner/:path*",
     "/auth/:path*",
   ],
 };

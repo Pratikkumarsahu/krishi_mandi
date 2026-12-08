@@ -412,3 +412,48 @@ html[lang="pa"] {
   --text-label-lg--line-height: 1.45rem;
   --text-label-sm--line-height: 1.25rem;
 }
+
+/* Print-friendly styles for Save as PDF on /planner and analytics views */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #1d1c14 !important;
+    font-size: 12px;
+  }
+
+  .print-light-surface,
+  [data-variant="featured"],
+  .glass-panel {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #1d1c14 !important;
+    border: 1px solid #c2c8c1 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .print-light-surface h1,
+  .print-light-surface h2,
+  .print-light-surface h3,
+  [data-variant="featured"] h2,
+  [data-variant="featured"] h3,
+  [data-variant="featured"] p {
+    color: #0f2e1d !important;
+  }
+
+  [data-slot="card"] {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}

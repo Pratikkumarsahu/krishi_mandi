@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BarChart3,
   Bot,
+  Calculator,
   CircleDollarSign,
   Leaf,
   MapPin,
@@ -339,6 +340,59 @@ export default function LandingPage() {
                 <Badge variant="darkPositive" className="shrink-0 self-start sm:self-auto px-3 py-1">
                   {t("landing.f4Signal")}
                 </Badge>
+              </div>
+            </Card>
+          </TiltCard>
+
+          {/* Feature 5: Profit Planner (Full-width 12 cols Bento Card) */}
+          <TiltCard className="md:col-span-12 flex">
+            <Card variant="interactive" className="w-full justify-between gap-gutter-lg">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+                <div className="flex items-start justify-between gap-gutter-md md:max-w-xl">
+                  <div className="flex flex-col gap-gutter-xs min-w-0">
+                    <Badge variant="harvest" className="font-label">
+                      {t("landing.f5Badge")}
+                    </Badge>
+                    <h3 className="font-headline text-headline-md text-forest-green">
+                      {t("landing.f5Title")}
+                    </h3>
+                    <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
+                      {t("landing.f5Desc")}
+                    </p>
+                  </div>
+                  <span className="w-12 h-12 rounded-2xl bg-harvest-gold text-on-harvest-gold flex items-center justify-center shrink-0">
+                    <Calculator className="w-6 h-6" aria-hidden="true" />
+                  </span>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md shrink-0">
+                  <div className="grid grid-cols-2 gap-gutter-sm bg-light-surface-container-low rounded-xl p-gutter-sm">
+                    <div className="px-gutter-sm py-1">
+                      <span className="font-label text-label-sm text-light-on-surface-variant block">
+                        {t("landing.f5BreakEvenLabel")}
+                      </span>
+                      <span className="font-mono text-mono-md text-forest-green tabular-nums">
+                        {t("landing.f5BreakEvenValue")}
+                      </span>
+                    </div>
+                    <div className="px-gutter-sm py-1 border-l border-light-outline-variant/40">
+                      <span className="font-label text-label-sm text-light-on-surface-variant block">
+                        {t("landing.f5GainLabel")}
+                      </span>
+                      <span className="font-mono text-mono-md text-light-secondary tabular-nums">
+                        {t("landing.f5GainValue")}
+                      </span>
+                    </div>
+                  </div>
+
+                  <Link
+                    href="/planner"
+                    className={buttonVariants({ variant: "harvest", size: "pill" })}
+                  >
+                    <span>{t("landing.f5Cta")}</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             </Card>
           </TiltCard>
