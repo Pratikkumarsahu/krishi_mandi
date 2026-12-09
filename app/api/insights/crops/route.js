@@ -3,8 +3,11 @@ import cropsCatalog from "@/data/crops.json";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { getPrices } from "@/lib/prices";
 import { getTrend } from "@/lib/forecast";
-import { buildCropFallbackReason, generateExplanation } from "@/lib/ai";
+import { generateBatchCropReasons } from "@/lib/ai";
 import { normalizeLang, tSeason, tSoil, translate } from "@/lib/i18n";
+
+const CROPS_CACHE_TTL_MS = 3 * 60 * 1000;
+const cropsResponseCache = new Map();
 
 function aggregateDailySeries(records) {
   const byDate = new Map();
@@ -65,6 +68,12 @@ export async function POST(request) {
         { error: "state, soilType, season, and landAcres (>= 0.1) are required." },
         { status: 400 }
       );
+    }
+
+    const cacheKey = `${state.toLowerCase()}|${district.toLowerCase()}|${soilType.toLowerCase()}|${season.toLowerCase()}|${landAcres}|${lang}`;
+    const cachedPayload = cropsResponseCache.get(cacheKey);
+    if (cachedPayload && Date.now() - cachedPayload.timestamp < CROPS_CACHE_TTL_MS) {
+      return NextResponse.json(cachedPayload.body, { status: 200 });
     }
 
     // 1. Filter crops.json by soilType and season
@@ -153,59 +162,39 @@ export async function POST(request) {
 
     const top3 = scored.slice(0, 3);
 
-    // 5. Generate short AI reasons in parallel, falling back cleanly if Gemini fails
-    let anyAi = false;
-    const enrichedTop3 = await Promise.all(
-      top3.map(async (item) => {
-        const prompt = `Explain why ${item.crop} is a good choice for a farmer in ${
-          district || state
-        }, ${state} with ${soilType} soil during ${season} season (${landAcres} acres). Current rate is ₹${item.modalPrice.toLocaleString(
-          "en-IN"
-        )}/qtl, trend is ${item.trend}, estimated profit is ₹${item.profitPerAcre.toLocaleString(
-          "en-IN"
-        )} per acre, and growing tip: ${item.tip}`;
-
-        const aiReason = await generateExplanation(prompt, lang);
-        if (aiReason) anyAi = true;
-
-        const reason =
-          aiReason ||
-          buildCropFallbackReason({
-            crop: item.crop,
-            soilType,
-            season,
-            modalPrice: item.modalPrice,
-            lang,
-          });
-
-        return {
-          crop: item.crop,
-          emoji: item.emoji,
-          durationDays: item.durationDays,
-          yieldPerAcre: item.yieldPerAcre,
-          costPerAcre: item.costPerAcre,
-          modalPrice: item.modalPrice,
-          priceSource: item.priceSource,
-          trend: item.trend,
-          profitPerAcre: item.profitPerAcre,
-          totalProfit: item.totalProfit,
-          suitabilityScore: item.suitabilityScore,
-          tip: item.tip,
-          reason,
-        };
-      })
+    // 5. Generate short AI reasons for all 3 crops in a single batched Gemini call
+    const { reasons, aiGenerated: anyAi } = await generateBatchCropReasons(
+      top3,
+      { state, district, soilType, season, landAcres },
+      lang
     );
 
-    return NextResponse.json(
-      {
-        crops: enrichedTop3,
-        aiGenerated: anyAi,
-        isClosestMatch,
-        note,
-        disclaimer: translate(lang, "common.disclaimer"),
-      },
-      { status: 200 }
-    );
+    const enrichedTop3 = top3.map((item, idx) => ({
+      crop: item.crop,
+      emoji: item.emoji,
+      durationDays: item.durationDays,
+      yieldPerAcre: item.yieldPerAcre,
+      costPerAcre: item.costPerAcre,
+      modalPrice: item.modalPrice,
+      priceSource: item.priceSource,
+      trend: item.trend,
+      profitPerAcre: item.profitPerAcre,
+      totalProfit: item.totalProfit,
+      suitabilityScore: item.suitabilityScore,
+      tip: item.tip,
+      reason: reasons[idx],
+    }));
+
+    const responseBody = {
+      crops: enrichedTop3,
+      aiGenerated: anyAi,
+      isClosestMatch,
+      note,
+      disclaimer: translate(lang, "common.disclaimer"),
+    };
+    cropsResponseCache.set(cacheKey, { timestamp: Date.now(), body: responseBody });
+
+    return NextResponse.json(responseBody, { status: 200 });
   } catch (error) {
     console.error("Crop insights route error:", error);
     return NextResponse.json(

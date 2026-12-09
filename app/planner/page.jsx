@@ -74,9 +74,10 @@ function getInitialCropMsp(cropName) {
 }
 
 export default function PlannerPage() {
-  const { farm, setFarm, hasSavedFarm, setHasSavedFarm } = useFarm();
+  const { farm, setFarm, hasSavedFarm, setHasSavedFarm, plannerCacheRef } = useFarm();
   const { lang, t, tCrop, tState, formatDate, formatMonth, tRecommendation } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
+  const [isFarmHydrated, setIsFarmHydrated] = useState(hasSavedFarm);
 
   const initialMeta = getCropMeta(farm.crop);
 
@@ -174,8 +175,10 @@ export default function PlannerPage() {
             setHasSavedFarm(true);
           }
         }
+        // Wait until saved farm search resolves (if needed) before triggering first price fetch
+        setIsFarmHydrated(true);
       } catch {
-        // Non-blocking background metadata load
+        if (active) setIsFarmHydrated(true);
       } finally {
         if (active) setIsLoadingPlans(false);
       }
@@ -187,21 +190,27 @@ export default function PlannerPage() {
     };
   }, [hasSavedFarm, setFarm, setHasSavedFarm]);
 
-  // Fetch today's price (/api/prices/current) & 30d forecast / best month (/api/insights/selling)
-  const fetchMarketSignals = useCallback(async (targetCrop, targetState, targetDistrict, activeLang) => {
-    const reqId = ++marketReqIdRef.current;
-    const cropMeta = getCropMeta(targetCrop);
+  // Fetch current & 30d forecast / best month via one lightweight /api/insights/selling call (no Gemini AI delay)
+  const fetchMarketSignals = useCallback(
+    async (targetCrop, targetState, targetDistrict, activeLang, { bypassCache = false } = {}) => {
+      const reqId = ++marketReqIdRef.current;
+      const cropMeta = getCropMeta(targetCrop);
+      const cacheKey = `${targetCrop}|${targetState}|${targetDistrict}|${activeLang}`.toLowerCase();
 
-    try {
-      const qs = new URLSearchParams({
-        crop: targetCrop,
-        state: targetState,
-        district: targetDistrict,
-      }).toString();
+      if (!bypassCache && plannerCacheRef?.current) {
+        const cached = plannerCacheRef.current.get(cacheKey);
+        if (cached && Date.now() - cached.timestamp < 3 * 60 * 1000) {
+          await Promise.resolve();
+          if (reqId !== marketReqIdRef.current) return;
+          setMarketError(false);
+          setMarketInfo(cached.marketInfo);
+          setIsLoadingMarket(false);
+          return;
+        }
+      }
 
-      const [currentRes, sellingRes] = await Promise.all([
-        fetch(`/api/prices/current?${qs}`, { cache: "no-store" }),
-        fetch("/api/insights/selling", {
+      try {
+        const sellingRes = await fetch("/api/insights/selling", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -209,88 +218,92 @@ export default function PlannerPage() {
             state: targetState,
             district: targetDistrict,
             lang: activeLang,
+            includeAi: false,
           }),
-        }),
-      ]);
-
-      if (reqId !== marketReqIdRef.current) return;
-
-      const currentJson = await currentRes.json().catch(() => ({}));
-      const sellingJson = await sellingRes.json().catch(() => ({}));
-
-      if (reqId !== marketReqIdRef.current) return;
-
-      if (!currentRes.ok && !sellingRes.ok) {
-        setMarketError(true);
-        setMarketInfo({
-          todayPrice: cropMeta.fallbackPricePerQuintal,
-          forecast30Price: cropMeta.fallbackPricePerQuintal,
-          bestMonthName: "",
-          bestMonthPrice: 0,
-          source: "sample",
-          usingFallback: true,
         });
-        return;
-      }
 
-      const resolvedTodayPrice =
-        currentJson?.found && Number(currentJson.modalPrice) > 0
-          ? Number(currentJson.modalPrice)
-          : sellingJson?.found && Number(sellingJson.currentModalPrice) > 0
+        if (reqId !== marketReqIdRef.current) return;
+
+        const sellingJson = await sellingRes.json().catch(() => ({}));
+        if (reqId !== marketReqIdRef.current) return;
+
+        if (!sellingRes.ok) {
+          setMarketError(true);
+          setMarketInfo({
+            todayPrice: cropMeta.fallbackPricePerQuintal,
+            forecast30Price: cropMeta.fallbackPricePerQuintal,
+            bestMonthName: "",
+            bestMonthPrice: 0,
+            source: "sample",
+            usingFallback: true,
+          });
+          return;
+        }
+
+        const resolvedTodayPrice =
+          sellingJson?.found && Number(sellingJson.currentModalPrice) > 0
             ? Number(sellingJson.currentModalPrice)
             : cropMeta.fallbackPricePerQuintal;
 
-      const resolvedForecast30 =
-        sellingJson?.found && Number(sellingJson.forecast?.day30Price) > 0
-          ? Number(sellingJson.forecast.day30Price)
-          : resolvedTodayPrice;
+        const resolvedForecast30 =
+          sellingJson?.found && Number(sellingJson.forecast?.day30Price) > 0
+            ? Number(sellingJson.forecast.day30Price)
+            : resolvedTodayPrice;
 
-      // Pick the peak historical month from monthlyAverages
-      const monthly = Array.isArray(sellingJson?.monthlyAverages) ? sellingJson.monthlyAverages : [];
-      const peakMonthObj =
-        monthly.find((m) => m.isBest) ||
-        [...monthly].sort((a, b) => Number(b.avgModalPrice || 0) - Number(a.avgModalPrice || 0))[0] ||
-        null;
+        // Pick the peak historical month from monthlyAverages
+        const monthly = Array.isArray(sellingJson?.monthlyAverages)
+          ? sellingJson.monthlyAverages
+          : [];
+        const peakMonthObj =
+          monthly.find((m) => m.isBest) ||
+          [...monthly].sort((a, b) => Number(b.avgModalPrice || 0) - Number(a.avgModalPrice || 0))[0] ||
+          null;
 
-      const bestMonthName =
-        peakMonthObj?.monthFull ||
-        (Array.isArray(sellingJson?.bestMonths) ? sellingJson.bestMonths[0] : "") ||
-        "";
-      const bestMonthPrice = peakMonthObj?.avgModalPrice ? Number(peakMonthObj.avgModalPrice) : 0;
+        const bestMonthName =
+          peakMonthObj?.monthFull ||
+          (Array.isArray(sellingJson?.bestMonths) ? sellingJson.bestMonths[0] : "") ||
+          "";
+        const bestMonthPrice = peakMonthObj?.avgModalPrice ? Number(peakMonthObj.avgModalPrice) : 0;
 
-      const usedFallback =
-        !(currentJson?.found && Number(currentJson.modalPrice) > 0) &&
-        !(sellingJson?.found && Number(sellingJson.currentModalPrice) > 0);
+        const usedFallback = !(sellingJson?.found && Number(sellingJson.currentModalPrice) > 0);
+        const resolvedInfo = {
+          todayPrice: resolvedTodayPrice,
+          forecast30Price: resolvedForecast30,
+          bestMonthName,
+          bestMonthPrice,
+          source: sellingJson?.source || "sample",
+          usingFallback: usedFallback,
+        };
 
-      setMarketError(false);
-      setMarketInfo({
-        todayPrice: resolvedTodayPrice,
-        forecast30Price: resolvedForecast30,
-        bestMonthName,
-        bestMonthPrice,
-        source: currentJson?.source || sellingJson?.source || "sample",
-        usingFallback: usedFallback,
-      });
-    } catch {
-      if (reqId === marketReqIdRef.current) {
-        setMarketError(true);
-        setMarketInfo({
-          todayPrice: cropMeta.fallbackPricePerQuintal,
-          forecast30Price: cropMeta.fallbackPricePerQuintal,
-          bestMonthName: "",
-          bestMonthPrice: 0,
-          source: "sample",
-          usingFallback: true,
-        });
+        if (plannerCacheRef?.current) {
+          plannerCacheRef.current.set(cacheKey, { timestamp: Date.now(), marketInfo: resolvedInfo });
+        }
+
+        setMarketError(false);
+        setMarketInfo(resolvedInfo);
+      } catch {
+        if (reqId === marketReqIdRef.current) {
+          setMarketError(true);
+          setMarketInfo({
+            todayPrice: cropMeta.fallbackPricePerQuintal,
+            forecast30Price: cropMeta.fallbackPricePerQuintal,
+            bestMonthName: "",
+            bestMonthPrice: 0,
+            source: "sample",
+            usingFallback: true,
+          });
+        }
+      } finally {
+        if (reqId === marketReqIdRef.current) {
+          setIsLoadingMarket(false);
+        }
       }
-    } finally {
-      if (reqId === marketReqIdRef.current) {
-        setIsLoadingMarket(false);
-      }
-    }
-  }, []);
+    },
+    [plannerCacheRef]
+  );
 
   useEffect(() => {
+    if (!isFarmHydrated) return;
     let active = true;
     async function syncMarket() {
       if (!active) return;
@@ -300,7 +313,7 @@ export default function PlannerPage() {
     return () => {
       active = false;
     };
-  }, [crop, stateName, district, lang, fetchMarketSignals]);
+  }, [isFarmHydrated, crop, stateName, district, lang, fetchMarketSignals]);
 
   // Handlers for inputs
   const handleCropChange = (nextCrop) => {
@@ -336,7 +349,7 @@ export default function PlannerPage() {
   const handleRefreshRates = () => {
     setIsLoadingMarket(true);
     setMarketError(false);
-    fetchMarketSignals(crop, stateName, district, lang);
+    fetchMarketSignals(crop, stateName, district, lang, { bypassCache: true });
   };
 
   const handleCostFieldChange = (category, rawVal) => {

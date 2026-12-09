@@ -28,7 +28,7 @@ function formatSignedPercent(val) {
 
 export default function InsightsPage() {
   const router = useRouter();
-  const { farm, setFarm, hasSavedFarm, setHasSavedFarm } = useFarm();
+  const { farm, setFarm, hasSavedFarm, setHasSavedFarm, insightsCacheRef } = useFarm();
   const {
     lang,
     t,
@@ -43,7 +43,8 @@ export default function InsightsPage() {
   const prefersReducedMotion = useReducedMotion();
 
   const [needsFarmSetup, setNeedsFarmSetup] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingSelling, setIsLoadingSelling] = useState(true);
+  const [isLoadingCrops, setIsLoadingCrops] = useState(true);
   const [errorKey, setErrorKey] = useState("");
 
   const [sellingData, setSellingData] = useState(null);
@@ -52,14 +53,41 @@ export default function InsightsPage() {
   const [whyOpen, setWhyOpen] = useState(false);
   const insightsReqIdRef = useRef(0);
 
-  // Fetch crop recommendations and selling-window forecast for the active farm and language
-  const loadInsights = useCallback(async (targetFarm, targetLang) => {
+  // Fetch crop recommendations and selling-window forecast independently so faster card renders first
+  const loadInsights = useCallback(async (targetFarm, targetLang, { bypassCache = false } = {}) => {
     const requestId = ++insightsReqIdRef.current;
+    const cacheKey = `${targetFarm.state}|${targetFarm.district}|${targetFarm.crop}|${targetFarm.soilType}|${targetFarm.season}|${targetFarm.landAcres}|${targetLang}`.toLowerCase();
+
     setErrorKey("");
 
-    try {
-      const [cropsRes, sellingRes] = await Promise.all([
-        fetch("/api/insights/crops", {
+    if (!bypassCache && insightsCacheRef?.current) {
+      const cached = insightsCacheRef.current.get(cacheKey);
+      if (cached && Date.now() - cached.timestamp < 3 * 60 * 1000) {
+        await Promise.resolve();
+        if (requestId !== insightsReqIdRef.current) return;
+        setCropsData(cached.cropsData);
+        setSellingData(cached.sellingData);
+        setIsLoadingCrops(false);
+        setIsLoadingSelling(false);
+        return;
+      }
+    }
+
+    let resolvedCrops = null;
+    let resolvedSelling = null;
+    const maybeCache = () => {
+      if (resolvedCrops && resolvedSelling && insightsCacheRef?.current) {
+        insightsCacheRef.current.set(cacheKey, {
+          timestamp: Date.now(),
+          cropsData: resolvedCrops,
+          sellingData: resolvedSelling,
+        });
+      }
+    };
+
+    const cropsPromise = (async () => {
+      try {
+        const res = await fetch("/api/insights/crops", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -70,8 +98,38 @@ export default function InsightsPage() {
             landAcres: Number(targetFarm.landAcres) || 1,
             lang: targetLang,
           }),
-        }),
-        fetch("/api/insights/selling", {
+        });
+        if (requestId !== insightsReqIdRef.current) return;
+
+        if (res.status === 401) {
+          router.replace("/auth");
+          router.refresh();
+          return;
+        }
+
+        const json = await res.json();
+        if (requestId !== insightsReqIdRef.current) return;
+        if (!res.ok) {
+          setErrorKey((prev) => prev || "errors.insightsLoadFailed");
+          return;
+        }
+        resolvedCrops = json;
+        setCropsData(json);
+        maybeCache();
+      } catch {
+        if (requestId === insightsReqIdRef.current) {
+          setErrorKey((prev) => prev || "errors.insightsNetwork");
+        }
+      } finally {
+        if (requestId === insightsReqIdRef.current) {
+          setIsLoadingCrops(false);
+        }
+      }
+    })();
+
+    const sellingPromise = (async () => {
+      try {
+        const res = await fetch("/api/insights/selling", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -80,41 +138,37 @@ export default function InsightsPage() {
             district: targetFarm.district,
             lang: targetLang,
           }),
-        }),
-      ]);
+        });
+        if (requestId !== insightsReqIdRef.current) return;
 
-      if (requestId !== insightsReqIdRef.current) return;
+        if (res.status === 401) {
+          router.replace("/auth");
+          router.refresh();
+          return;
+        }
 
-      const cropsJson = await cropsRes.json();
-      const sellingJson = await sellingRes.json();
-
-      if (requestId !== insightsReqIdRef.current) return;
-
-      if (cropsRes.status === 401 || sellingRes.status === 401) {
-        router.replace("/auth");
-        router.refresh();
-        return;
+        const json = await res.json();
+        if (requestId !== insightsReqIdRef.current) return;
+        if (!res.ok) {
+          setErrorKey((prev) => prev || "errors.insightsLoadFailed");
+          return;
+        }
+        resolvedSelling = json;
+        setSellingData(json);
+        maybeCache();
+      } catch {
+        if (requestId === insightsReqIdRef.current) {
+          setErrorKey((prev) => prev || "errors.insightsNetwork");
+        }
+      } finally {
+        if (requestId === insightsReqIdRef.current) {
+          setIsLoadingSelling(false);
+        }
       }
+    })();
 
-      if (!cropsRes.ok || !sellingRes.ok) {
-        setErrorKey("errors.insightsLoadFailed");
-        return;
-      }
-
-      setCropsData(cropsJson);
-      setSellingData(sellingJson);
-    } catch {
-      if (requestId === insightsReqIdRef.current) {
-        setErrorKey("errors.insightsNetwork");
-      }
-    } finally {
-      if (requestId === insightsReqIdRef.current) {
-        setIsLoading(false);
-      }
-    }
-    },
-    [router]
-  );
+    await Promise.all([cropsPromise, sellingPromise]);
+  }, [insightsCacheRef, router]);
 
   // Resolve farm details from FarmContext or MongoDB saved searches on mount & language switches
   useEffect(() => {
@@ -157,11 +211,13 @@ export default function InsightsPage() {
 
         // No saved farm details exist yet
         setNeedsFarmSetup(true);
-        setIsLoading(false);
+        setIsLoadingCrops(false);
+        setIsLoadingSelling(false);
       } catch {
         if (active) {
           setNeedsFarmSetup(true);
-          setIsLoading(false);
+          setIsLoadingCrops(false);
+          setIsLoadingSelling(false);
         }
       }
     }
@@ -178,7 +234,7 @@ export default function InsightsPage() {
   };
 
   // Friendly empty prompt if the farmer has not configured farm details on Dashboard yet
-  if (!isLoading && needsFarmSetup) {
+  if (!isLoadingSelling && !isLoadingCrops && needsFarmSetup) {
     return (
       <section className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin py-gutter-xl md:py-section flex justify-center">
         <Card variant="elevated" className="max-w-lg w-full text-center items-center py-gutter-xl">
@@ -246,7 +302,7 @@ export default function InsightsPage() {
                   {getCropEmoji(farm.crop)} {localizedCrop} • {farm.district}, {localizedState}
                 </span>
               </div>
-              {!isLoading && sellingData && (
+              {!isLoadingSelling && sellingData && (
                 <>
                   <AiSourceBadge aiGenerated={sellingData.aiGenerated} dark />
                   {sellingData.source && <DataSourceBadge source={sellingData.source} dark />}
@@ -254,7 +310,7 @@ export default function InsightsPage() {
               )}
             </div>
 
-            {isLoading ? (
+            {isLoadingSelling ? (
               <div className="flex flex-col gap-gutter-md">
                 <div className="h-12 w-3/4 rounded-xl bg-forest-surface-glass animate-pulse" />
                 <div className="h-20 w-full rounded-xl bg-forest-surface-glass animate-pulse" />
@@ -271,8 +327,9 @@ export default function InsightsPage() {
                   variant="harvest"
                   size="sm"
                   onClick={() => {
-                    setIsLoading(true);
-                    loadInsights(farm, lang);
+                    setIsLoadingCrops(true);
+                    setIsLoadingSelling(true);
+                    loadInsights(farm, lang, { bypassCache: true });
                   }}
                 >
                   {t("insights.retry")}
@@ -360,7 +417,7 @@ export default function InsightsPage() {
                 </div>
               </header>
 
-              {isLoading ? (
+              {isLoadingSelling ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
                   {[0, 1, 2, 3, 4, 5].map((i) => (
                     <div
@@ -453,12 +510,12 @@ export default function InsightsPage() {
             )}
           </div>
 
-          {!isLoading && cropsData && (
+          {!isLoadingCrops && cropsData && (
             <AiSourceBadge aiGenerated={cropsData.aiGenerated} />
           )}
         </SurfaceReveal>
 
-        {isLoading ? (
+        {isLoadingCrops ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
             {[0, 1, 2].map((i) => (
               <div

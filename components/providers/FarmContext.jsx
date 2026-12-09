@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import cropsCatalog from "@/data/crops.json";
 
 export const CROP_OPTIONS = cropsCatalog.map((item) => ({
@@ -45,9 +45,21 @@ export function FarmProvider({ children }) {
   const [farm, setFarm] = useState(DEFAULT_FARM);
   // Tracks whether the farmer has actively saved/selected farm details on Dashboard
   const [hasSavedFarm, setHasSavedFarm] = useState(false);
+  // In-memory client caches keep tab switching across /insights and /planner instant (0ms)
+  const insightsCacheRef = useRef(new Map());
+  const plannerCacheRef = useRef(new Map());
 
   return (
-    <FarmContext.Provider value={{ farm, setFarm, hasSavedFarm, setHasSavedFarm }}>
+    <FarmContext.Provider
+      value={{
+        farm,
+        setFarm,
+        hasSavedFarm,
+        setHasSavedFarm,
+        insightsCacheRef,
+        plannerCacheRef,
+      }}
+    >
       {children}
     </FarmContext.Provider>
   );

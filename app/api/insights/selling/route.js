@@ -12,6 +12,9 @@ import {
   translateTrendLabel,
 } from "@/lib/i18n";
 
+const SELLING_CACHE_TTL_MS = 3 * 60 * 1000;
+const sellingResponseCache = new Map();
+
 function aggregateDailySeries(records) {
   const byDate = new Map();
   for (const rec of records) {
@@ -66,12 +69,19 @@ export async function POST(request) {
     const state = typeof body?.state === "string" ? body.state.trim() : "";
     const district = typeof body?.district === "string" ? body.district.trim() : "";
     const lang = normalizeLang(body?.lang);
+    const includeAi = body?.includeAi !== false;
 
     if (!crop || !state) {
       return NextResponse.json(
         { error: "Both 'crop' and 'state' are required." },
         { status: 400 }
       );
+    }
+
+    const cacheKey = `${crop.toLowerCase()}|${state.toLowerCase()}|${district.toLowerCase()}|${lang}|${includeAi}`;
+    const cachedPayload = sellingResponseCache.get(cacheKey);
+    if (cachedPayload && Date.now() - cachedPayload.timestamp < SELLING_CACHE_TTL_MS) {
+      return NextResponse.json(cachedPayload.body, { status: 200 });
     }
 
     // 1. Load up to 180 days of historical prices
@@ -153,20 +163,24 @@ export async function POST(request) {
       },
     ];
 
-    // 4. Ask Gemini for a short plain-language summary, falling back cleanly if unavailable
-    const prompt = `A farmer in ${district || state}, ${state} is checking when to sell ${crop}. Current modal price is ₹${currentModalPrice.toLocaleString(
-      "en-IN"
-    )}/qtl. Recent trend is ${trend}. Best historical months are ${
-      windowSummary.bestMonths.join(" and ") || "this month"
-    } (current month rank ${windowSummary.currentMonthRank} of ${
-      windowSummary.monthlyAverages.length
-    }). Forecasted 7-day price is ₹${forecast.day7Price.toLocaleString(
-      "en-IN"
-    )}/qtl and 30-day price is ₹${forecast.day30Price.toLocaleString(
-      "en-IN"
-    )}/qtl. Our recommendation is "${windowSummary.recommendation}". Write a practical, friendly selling advice summary.`;
+    // 4. Ask Gemini for a short plain-language summary (skipped when includeAi: false, e.g. /planner)
+    let aiText = null;
+    if (includeAi) {
+      const prompt = `A farmer in ${district || state}, ${state} is checking when to sell ${crop}. Current modal price is ₹${currentModalPrice.toLocaleString(
+        "en-IN"
+      )}/qtl. Recent trend is ${trend}. Best historical months are ${
+        windowSummary.bestMonths.join(" and ") || "this month"
+      } (current month rank ${windowSummary.currentMonthRank} of ${
+        windowSummary.monthlyAverages.length
+      }). Forecasted 7-day price is ₹${forecast.day7Price.toLocaleString(
+        "en-IN"
+      )}/qtl and 30-day price is ₹${forecast.day30Price.toLocaleString(
+        "en-IN"
+      )}/qtl. Our recommendation is "${windowSummary.recommendation}". Write a practical, friendly selling advice summary.`;
 
-    const aiText = await generateExplanation(prompt, lang);
+      aiText = await generateExplanation(prompt, lang);
+    }
+
     const explanation =
       aiText ||
       buildSellingFallbackExplanation({
@@ -180,34 +194,34 @@ export async function POST(request) {
         lang,
       });
 
-    return NextResponse.json(
-      {
-        found: true,
-        source,
-        crop,
-        state,
-        district,
-        currentModalPrice,
-        recommendation: windowSummary.recommendation,
-        bestMonths: windowSummary.bestMonths,
-        currentMonthRank: windowSummary.currentMonthRank,
-        trend,
-        forecast: {
-          day7Price: forecast.day7Price,
-          day30Price: forecast.day30Price,
-          expectedChange7d,
-          expectedChange30d,
-          next7: forecast.next7,
-          next30: forecast.next30,
-        },
-        monthlyAverages: windowSummary.monthlyAverages,
-        explanation,
-        whyReasons,
-        aiGenerated: Boolean(aiText),
-        disclaimer: translate(lang, "common.disclaimer"),
+    const responseBody = {
+      found: true,
+      source,
+      crop,
+      state,
+      district,
+      currentModalPrice,
+      recommendation: windowSummary.recommendation,
+      bestMonths: windowSummary.bestMonths,
+      currentMonthRank: windowSummary.currentMonthRank,
+      trend,
+      forecast: {
+        day7Price: forecast.day7Price,
+        day30Price: forecast.day30Price,
+        expectedChange7d,
+        expectedChange30d,
+        next7: forecast.next7,
+        next30: forecast.next30,
       },
-      { status: 200 }
-    );
+      monthlyAverages: windowSummary.monthlyAverages,
+      explanation,
+      whyReasons,
+      aiGenerated: Boolean(aiText),
+      disclaimer: translate(lang, "common.disclaimer"),
+    };
+    sellingResponseCache.set(cacheKey, { timestamp: Date.now(), body: responseBody });
+
+    return NextResponse.json(responseBody, { status: 200 });
   } catch (error) {
     console.error("Selling insights route error:", error);
     return NextResponse.json(

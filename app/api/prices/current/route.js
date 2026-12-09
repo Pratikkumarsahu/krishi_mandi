@@ -37,11 +37,12 @@ export async function GET(request) {
       );
     }
 
-    // 3. Fetch live, cached, or sample current price records
+    // 3. Fetch live, cached, or sample price records (14-day window gives latest + prior day in one call)
     const { data, source } = await getPrices({
       crop,
       state,
       district,
+      days: 14,
       preferDistrict: true,
     });
 
@@ -86,21 +87,6 @@ export async function GET(request) {
     if (sortedDates.length >= 2) {
       const prevDate = sortedDates[sortedDates.length - 2];
       compareRecords = byDate.get(prevDate);
-    } else {
-      const histResult = await getPrices({
-        crop,
-        state,
-        district,
-        days: 14,
-        preferDistrict: true,
-      });
-      const histEarlierDates = Array.from(new Set(histResult.data.map((r) => r.date)))
-        .filter((d) => d < latestDate)
-        .sort();
-      if (histEarlierDates.length > 0) {
-        const prevDate = histEarlierDates[histEarlierDates.length - 1];
-        compareRecords = histResult.data.filter((r) => r.date === prevDate);
-      }
     }
 
     if (compareRecords && compareRecords.length > 0) {
