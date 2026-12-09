@@ -28,6 +28,7 @@ async function readTokenSession(token) {
 /**
  * Next.js 16 Proxy convention (replaces deprecated `middleware.js`).
  * - Verifies session token and reads user role from payload.
+ * - Enforces role === "admin" for /admin and /api/admin/* (redirects to /dashboard or returns 403 JSON).
  * - Protects /dashboard, /trends, /insights, /planner (redirects unauthenticated requests to /auth).
  */
 export async function proxy(request) {
@@ -36,11 +37,27 @@ export async function proxy(request) {
   const session = await readTokenSession(token);
   const isAuthenticated = session.valid;
 
+  const isAdminApiRoute = pathname === "/api/admin" || pathname.startsWith("/api/admin/");
+  const isAdminPageRoute = pathname === "/admin" || pathname.startsWith("/admin/");
   const isProtectedRoute = PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 
-  // 1. Block unauthenticated access to protected routes
+  // 1. Admin API routes strictly require valid token with role "admin" -> 403 JSON
+  if (isAdminApiRoute) {
+    if (!isAuthenticated || session.role !== "admin") {
+      return NextResponse.json({ error: "Admin access required." }, { status: 403 });
+    }
+  }
+
+  // 2. Admin UI route strictly requires valid token with role "admin" -> redirect /dashboard
+  if (isAdminPageRoute) {
+    if (!isAuthenticated || session.role !== "admin") {
+      return NextResponse.redirect(new URL("/dashboard", request.url));
+    }
+  }
+
+  // 3. Block unauthenticated access to protected farmer routes
   if (isProtectedRoute && !isAuthenticated) {
     const authUrl = new URL("/auth", request.url);
     const response = NextResponse.redirect(authUrl);
@@ -50,7 +67,7 @@ export async function proxy(request) {
     return response;
   }
 
-  // 2. Forward verified role metadata cleanly to downstream Server Components / routes
+  // 4. Forward verified role metadata cleanly to downstream Server Components / routes
   const requestHeaders = new Headers(request.headers);
   if (isAuthenticated && session.role) {
     requestHeaders.set("x-user-role", session.role);
@@ -71,5 +88,7 @@ export const config = {
     "/trends/:path*",
     "/insights/:path*",
     "/planner/:path*",
+    "/admin/:path*",
+    "/api/admin/:path*",
   ],
 };

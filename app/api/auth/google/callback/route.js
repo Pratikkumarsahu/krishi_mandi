@@ -4,6 +4,8 @@ import { connectDB } from "@/lib/db";
 import {
   AUTH_COOKIE_NAME,
   getAuthCookieOptions,
+  recordLoginLog,
+  resolveVerifiedRole,
   signAuthToken,
 } from "@/lib/auth";
 import {
@@ -92,6 +94,7 @@ export async function GET(request) {
 
       // Keep original authProvider ("credentials" stays "credentials") while marking Google linked
       user.googleLinked = true;
+      user.role = resolveVerifiedRole(profile.email, user.role);
       if (profile.picture && (!user.avatar || user.authProvider === "google")) {
         user.avatar = profile.picture;
       }
@@ -106,12 +109,14 @@ export async function GET(request) {
         emailVerified: true,
         authProvider: "google",
         googleLinked: true,
-        role: "farmer",
+        role: resolveVerifiedRole(profile.email, "farmer"),
         isBlocked: false,
         lastLoginAt: new Date(),
         loginCount: 1,
       });
     }
+
+    await recordLoginLog(request, user._id, "google");
 
     // 5. Issue our standard httpOnly JWT session cookie and redirect to dashboard
     const sessionToken = signAuthToken({

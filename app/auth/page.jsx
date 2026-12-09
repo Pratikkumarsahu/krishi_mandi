@@ -332,7 +332,11 @@ export default function AuthPage() {
                 required
                 labelAction={
                   <Link
-                    href="#forgot"
+                    href={
+                      loginEmail.trim()
+                        ? `/forgot-password?email=${encodeURIComponent(loginEmail.trim())}`
+                        : "/forgot-password"
+                    }
                     className="font-label text-label-sm text-light-secondary hover:underline"
                   >
                     {t("auth.forgotPassword")}

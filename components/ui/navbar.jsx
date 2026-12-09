@@ -8,7 +8,7 @@ import { ArrowLeft, LogOut, Menu, Sprout, User, X } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "@/components/LanguageProvider";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/trends", "/insights", "/planner"];
+const PROTECTED_PREFIXES = ["/dashboard", "/trends", "/insights", "/planner", "/admin"];
 
 const NAV_LINKS = [
   { href: "/overview", key: "navbar.liveMandis", prefetch: true },
@@ -38,7 +38,7 @@ function getUserInitials(name) {
 /**
  * Circular user avatar photo with clean initials fallback if no avatar URL or load error.
  */
-function UserAvatar({ name, avatar, sizeClass = "w-6 h-6 text-[11px]" }) {
+export function UserAvatar({ name, avatar, sizeClass = "w-6 h-6 text-[11px]" }) {
   const [imgError, setImgError] = useState(false);
 
   if (avatar && !imgError) {
@@ -173,17 +173,22 @@ export function Navbar() {
         </Link>
 
         <nav
-          className="hidden lg:flex items-center justify-center gap-gutter-md xl:gap-gutter-xl"
+          className="hidden lg:flex items-center justify-center gap-3 xl:gap-gutter-xl"
           aria-label={t("navbar.primaryAria")}
         >
-          {NAV_LINKS.map((link) => {
+          {[
+            ...NAV_LINKS,
+            ...(user?.role === "admin"
+              ? [{ href: "/admin", key: "navbar.admin", prefetch: false }]
+              : []),
+          ].map((link) => {
             const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <Link
                 key={link.href}
                 href={link.href}
                 prefetch={link.prefetch}
-                className={`font-label text-label-lg pb-1 whitespace-nowrap transition-colors duration-state-change ease-state-change ${
+                className={`font-label text-xs xl:text-label-lg pb-1 whitespace-nowrap transition-colors duration-state-change ease-state-change ${
                   isActive
                     ? "text-harvest-gold border-b-2 border-harvest-gold"
                     : "text-on-forest-green/85 hover:text-harvest-gold"
@@ -273,7 +278,12 @@ export function Navbar() {
                   <span>{t("navbar.signedInAs", { name: user.name })}</span>
                 </div>
               )}
-              {NAV_LINKS.map((link) => {
+              {[
+                ...NAV_LINKS,
+                ...(user?.role === "admin"
+                  ? [{ href: "/admin", key: "navbar.admin", prefetch: false }]
+                  : []),
+              ].map((link) => {
                 const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
                 return (
                   <Link

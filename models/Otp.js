@@ -18,7 +18,7 @@ const OtpSchema = new mongoose.Schema({
   },
   purpose: {
     type: String,
-    enum: ["verify-email"],
+    enum: ["verify-email", "reset-password"],
     default: "verify-email",
   },
   expiresAt: {

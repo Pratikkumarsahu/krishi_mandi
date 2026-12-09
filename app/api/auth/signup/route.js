@@ -77,6 +77,8 @@ export async function POST(request) {
     if (targetUser) {
       targetUser.name = name;
       targetUser.passwordHash = passwordHash;
+      // Ignore any role sent by the client; admin promotion only happens after verification
+      targetUser.role = "farmer";
       await targetUser.save();
     } else {
       targetUser = await User.create({

@@ -4,6 +4,8 @@ import {
   AUTH_COOKIE_NAME,
   formatSafeUser,
   getAuthCookieOptions,
+  recordLoginLog,
+  resolveVerifiedRole,
   signAuthToken,
 } from "@/lib/auth";
 import { verifyStoredOtp } from "@/lib/otp";
@@ -70,11 +72,14 @@ export async function POST(request) {
       );
     }
 
-    // Mark user verified and record login stats
+    // Mark user verified, assign admin if listed in ADMIN_EMAILS, and record login stats
     user.emailVerified = true;
+    user.role = resolveVerifiedRole(user.email, user.role);
     user.lastLoginAt = new Date();
     user.loginCount = (user.loginCount || 0) + 1;
     await user.save();
+
+    await recordLoginLog(request, user._id, "otp");
 
     // Sign 7-day JWT including role in payload and set cookie
     const token = signAuthToken({

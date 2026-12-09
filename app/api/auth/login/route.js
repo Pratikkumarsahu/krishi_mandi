@@ -4,6 +4,8 @@ import {
   AUTH_COOKIE_NAME,
   formatSafeUser,
   getAuthCookieOptions,
+  recordLoginLog,
+  resolveVerifiedRole,
   signAuthToken,
   verifyPassword,
 } from "@/lib/auth";
@@ -95,10 +97,13 @@ export async function POST(request) {
       );
     }
 
-    // Verified login: record login metadata & set JWT cookie with role
+    // Verified login: assign admin if listed in ADMIN_EMAILS, record login metadata & log entry
+    user.role = resolveVerifiedRole(user.email, user.role);
     user.lastLoginAt = new Date();
     user.loginCount = (user.loginCount || 0) + 1;
     await user.save();
+
+    await recordLoginLog(request, user._id, "credentials");
 
     const token = signAuthToken({
       userId: user._id.toString(),
