@@ -413,23 +413,89 @@ html[lang="pa"] {
   --text-label-sm--line-height: 1.25rem;
 }
 
-/* Print-friendly styles for Save as PDF on /planner and analytics views */
+/* Print-friendly styles for Save as PDF on /planner, /insights, and analytics views */
 @media print {
   @page {
-    margin: 12mm;
+    margin: 8mm;
   }
 
-  header,
-  footer,
   .no-print {
     display: none !important;
+  }
+
+  .print-only-block {
+    display: block !important;
+  }
+
+  .print-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .print-ring-circle {
+    stroke-dashoffset: var(--print-ring-offset) !important;
+  }
+
+  .print-allow-break {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .print-hero-compact {
+    padding: 10px 14px !important;
+    gap: 6px !important;
+  }
+
+  .print-hero-compact h1 {
+    font-size: 20px !important;
+    line-height: 1.2 !important;
+  }
+
+  .print-section-compact {
+    padding: 10px 0 !important;
+    gap: 10px !important;
+  }
+
+  .print-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .print-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .print-compact-card {
+    padding: 12px !important;
+    gap: 8px !important;
+  }
+
+  .print-compact-card header {
+    padding-bottom: 6px !important;
+  }
+
+  .print-compact-card label,
+  .print-compact-card label > span {
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+
+  .print-compact-card input,
+  .print-compact-card select {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+    line-height: 1.25 !important;
+    min-height: 0 !important;
   }
 
   html,
   body {
     background: #ffffff !important;
     color: #1d1c14 !important;
-    font-size: 12px;
+    font-size: 11.5px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .print-light-surface,
@@ -443,6 +509,12 @@ html[lang="pa"] {
     backdrop-filter: none !important;
   }
 
+  .print-light-surface [data-slot="badge"] {
+    background: #f5f0e4 !important;
+    color: #0f2e1d !important;
+    border: 1px solid #c2c8c1 !important;
+  }
+
   .print-light-surface h1,
   .print-light-surface h2,
   .print-light-surface h3,
@@ -450,6 +522,43 @@ html[lang="pa"] {
   [data-variant="featured"] h3,
   [data-variant="featured"] p {
     color: #0f2e1d !important;
+  }
+
+  .print-light-surface p,
+  .print-light-surface span {
+    color: #1d1c14 !important;
+  }
+
+  .print-light-surface h1 span {
+    color: #006e24 !important;
+  }
+
+  .print-heatmap-best {
+    background: #ffeed9 !important;
+    border: 1.5px solid #f2b33d !important;
+    color: #281900 !important;
+  }
+
+  .print-heatmap-best p,
+  .print-heatmap-best span {
+    color: #281900 !important;
+  }
+
+  .print-heatmap-good {
+    background: #c8ebd1 !important;
+    border: 1px solid #3fa34d !important;
+    color: #022111 !important;
+  }
+
+  .print-heatmap-good p,
+  .print-heatmap-good span {
+    color: #022111 !important;
+  }
+
+  .print-heatmap-hold {
+    background: #f5f0e4 !important;
+    border: 1px solid #c2c8c1 !important;
+    color: #1d1c14 !important;
   }
 
   [data-slot="card"] {

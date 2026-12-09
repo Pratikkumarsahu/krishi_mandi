@@ -108,6 +108,8 @@ export function CropCard({
                   viewport={{ once: true, amount: 0.3 }}
                   transition={{ duration: 0.7, delay: index * 0.08, ease: [0.2, 0, 0, 1] }}
                   strokeLinecap="round"
+                  className="print-ring-circle"
+                  style={{ "--print-ring-offset": targetOffset }}
                 />
               )}
             </svg>

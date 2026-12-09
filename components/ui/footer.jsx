@@ -17,7 +17,7 @@ export function Footer() {
   const { t } = useTranslation();
 
   return (
-    <footer className="bg-forest-green text-on-forest-green border-t border-dark-outline-variant/60 mt-auto">
+    <footer className="no-print bg-forest-green text-on-forest-green border-t border-dark-outline-variant/60 mt-auto">
       <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
         <div className="md:col-span-5 flex flex-col gap-gutter-xs">
           <Link href="/" className="inline-flex items-center gap-gutter-sm w-fit">

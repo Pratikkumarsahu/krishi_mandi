@@ -59,7 +59,7 @@ function ForgotPasswordInner() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
-  const [statusMessage, setStatusMessage] = useState("");
+  const [statusKey, setStatusKey] = useState("");
   const [attemptsLeft, setAttemptsLeft] = useState(null);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
 
@@ -98,7 +98,7 @@ function ForgotPasswordInner() {
 
     setIsSending(true);
     setErrorMessage("");
-    setStatusMessage("");
+    setStatusKey("");
     setAttemptsLeft(null);
 
     try {
@@ -120,7 +120,7 @@ function ForgotPasswordInner() {
       setEmail(cleanEmail);
       setDigits(INITIAL_DIGITS);
       setCooldownSeconds(data?.cooldownSeconds || 60);
-      setStatusMessage(t("forgotPassword.sentInfo"));
+      setStatusKey("forgotPassword.sentInfo");
       setStep("reset");
       requestAnimationFrame(() => otpRefs.current[0]?.focus());
     } catch {
@@ -233,7 +233,7 @@ function ForgotPasswordInner() {
 
     setIsResetting(true);
     setErrorMessage("");
-    setStatusMessage("");
+    setStatusKey("");
     setAttemptsLeft(null);
 
     try {
@@ -280,7 +280,7 @@ function ForgotPasswordInner() {
     setNewPassword("");
     setConfirmPassword("");
     setErrorMessage("");
-    setStatusMessage("");
+    setStatusKey("");
     setAttemptsLeft(null);
   };
 
@@ -522,12 +522,12 @@ function ForgotPasswordInner() {
                 </div>
               </div>
 
-              {statusMessage && (
+              {statusKey && (
                 <div
                   role="status"
                   className="rounded-xl bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-3 font-body text-body-md"
                 >
-                  {statusMessage}
+                  {t(statusKey)}
                 </div>
               )}
 

@@ -7,11 +7,9 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
-  BookmarkCheck,
-  BookmarkPlus,
   Brain,
   ChevronDown,
-  Loader2,
+  Printer,
   Sparkles,
   Sprout,
 } from "lucide-react";
@@ -51,9 +49,6 @@ export default function InsightsPage() {
   const [sellingData, setSellingData] = useState(null);
   const [cropsData, setCropsData] = useState(null);
 
-  const [saved, setSaved] = useState(false);
-  const [isSavingReport, setIsSavingReport] = useState(false);
-  const [saveMessageKey, setSaveMessageKey] = useState("");
   const [whyOpen, setWhyOpen] = useState(false);
   const insightsReqIdRef = useRef(0);
 
@@ -61,8 +56,6 @@ export default function InsightsPage() {
   const loadInsights = useCallback(async (targetFarm, targetLang) => {
     const requestId = ++insightsReqIdRef.current;
     setErrorKey("");
-    setSaved(false);
-    setSaveMessageKey("");
 
     try {
       const [cropsRes, sellingRes] = await Promise.all([
@@ -179,59 +172,9 @@ export default function InsightsPage() {
     };
   }, [hasSavedFarm, farm, lang, setFarm, setHasSavedFarm, loadInsights, router]);
 
-  // Save current insights report with the user's farm search in MongoDB (English IDs)
-  const handleSaveReport = async () => {
-    if (isSavingReport) return;
-    setIsSavingReport(true);
-    setSaveMessageKey("");
-
-    try {
-      const res = await fetch("/api/searches", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          state: farm.state,
-          district: farm.district,
-          crop: farm.crop,
-          soilType: farm.soilType,
-          season: farm.season,
-          landAcres: Number(farm.landAcres) || 1,
-          insights: {
-            savedAt: new Date().toISOString(),
-            selling: sellingData
-              ? {
-                  recommendation: sellingData.recommendation,
-                  bestMonths: sellingData.bestMonths,
-                  trend: sellingData.trend,
-                  day7Price: sellingData.forecast?.day7Price,
-                  day30Price: sellingData.forecast?.day30Price,
-                  explanation: sellingData.explanation,
-                }
-              : null,
-            recommendedCrops: Array.isArray(cropsData?.crops)
-              ? cropsData.crops.map((c) => ({
-                  crop: c.crop,
-                  suitabilityScore: c.suitabilityScore,
-                  profitPerAcre: c.profitPerAcre,
-                  totalProfit: c.totalProfit,
-                }))
-              : [],
-          },
-        }),
-      });
-
-      if (!res.ok) {
-        setSaveMessageKey("insights.saveFailed");
-        return;
-      }
-
-      setSaved(true);
-      setSaveMessageKey("insights.saveSuccess");
-    } catch {
-      setSaveMessageKey("insights.saveNetworkError");
-    } finally {
-      setIsSavingReport(false);
-    }
+  // Export the complete Insights page report (selling advice, heatmap, crops, reasoning) as PDF
+  const handleSavePdf = () => {
+    window.print();
   };
 
   // Friendly empty prompt if the farmer has not configured farm details on Dashboard yet
@@ -269,13 +212,32 @@ export default function InsightsPage() {
   const localizedCrop = tCrop(farm.crop);
   const localizedState = tState(farm.state);
 
+  const whyContent = (
+    <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-light-outline-variant/40 grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+      {whyReasons.length > 0 ? (
+        whyReasons.map((point) => (
+          <div key={point.title} className="p-gutter-md rounded-xl bg-light-surface-container-low">
+            <p className="font-title text-title-md text-forest-green">{point.title}</p>
+            <p className="font-body text-body-md text-light-on-surface-variant mt-1">
+              {point.desc}
+            </p>
+          </div>
+        ))
+      ) : (
+        <p className="font-body text-body-md text-light-on-surface-variant md:col-span-3">
+          {t("insights.whyFallback")}
+        </p>
+      )}
+    </div>
+  );
+
   return (
     <div className="flex flex-col">
       {/* Top Hero Card with Monthly Selling Heatmap */}
-      <section className="bg-forest-green text-on-forest-green border-b border-dark-outline-variant/60 grain-overlay relative overflow-hidden">
-        <div className="gold-glow absolute -top-20 right-0 w-96 h-96 pointer-events-none" />
+      <section className="bg-forest-green text-on-forest-green border-b border-dark-outline-variant/60 grain-overlay relative overflow-hidden print-light-surface print-hero-compact">
+        <div className="gold-glow absolute -top-20 right-0 w-96 h-96 pointer-events-none no-print" />
 
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center relative z-10">
+        <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center relative z-10 print-hero-compact">
           <SurfaceReveal className="lg:col-span-6 flex flex-col gap-gutter-md min-w-0">
             <div className="flex flex-wrap items-center gap-gutter-sm">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full glass-panel max-w-full">
@@ -334,23 +296,11 @@ export default function InsightsPage() {
                     type="button"
                     variant="harvest"
                     size="pill"
-                    onClick={handleSaveReport}
-                    disabled={isSavingReport || saved}
+                    onClick={handleSavePdf}
+                    className="no-print"
                   >
-                    {isSavingReport ? (
-                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    ) : saved ? (
-                      <BookmarkCheck className="w-4 h-4" aria-hidden="true" />
-                    ) : (
-                      <BookmarkPlus className="w-4 h-4" aria-hidden="true" />
-                    )}
-                    <span>
-                      {isSavingReport
-                        ? t("insights.saving")
-                        : saved
-                          ? t("insights.reportSaved")
-                          : t("insights.saveReport")}
-                    </span>
+                    <Printer className="w-4 h-4" aria-hidden="true" />
+                    <span>{t("insights.saveReport")}</span>
                   </Button>
 
                   <span className="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">
@@ -361,12 +311,6 @@ export default function InsightsPage() {
                     })}
                   </span>
                 </div>
-
-                {saveMessageKey && (
-                  <p className="font-label text-label-sm text-dark-secondary">
-                    {t(saveMessageKey)}
-                  </p>
-                )}
 
                 <p className="font-label text-label-sm text-dark-on-surface-variant/80">
                   {t("common.disclaimer")}
@@ -459,10 +403,16 @@ export default function InsightsPage() {
                           ? t("insights.tagCurrentMonth")
                           : t("insights.tagRank", { rank: m.rank });
 
+                    const printTierClass = m.isBest
+                      ? "print-heatmap-best"
+                      : m.isGood
+                        ? "print-heatmap-good"
+                        : "print-heatmap-hold";
+
                     return (
                       <div
                         key={m.key}
-                        className={`rounded-xl p-gutter-md flex items-center justify-between gap-gutter-sm ${cardStyle}`}
+                        className={`rounded-xl p-gutter-md flex items-center justify-between gap-gutter-sm ${cardStyle} ${printTierClass}`}
                       >
                         <div className="min-w-0">
                           <p className="font-title text-title-md">
@@ -486,7 +436,7 @@ export default function InsightsPage() {
       </section>
 
       {/* Recommended Crops + Expandable "Why this advice?" */}
-      <section className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin py-gutter-xl md:py-section flex flex-col gap-gutter-xl">
+      <section className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin py-gutter-xl md:py-section flex flex-col gap-gutter-xl print-section-compact">
         <SurfaceReveal className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs max-w-xl">
             <span className="font-label text-label-sm text-light-secondary uppercase">
@@ -570,12 +520,14 @@ export default function InsightsPage() {
               </div>
             </div>
             <ChevronDown
-              className={`w-5 h-5 text-forest-green shrink-0 transition-transform duration-state-change ${
+              className={`no-print w-5 h-5 text-forest-green shrink-0 transition-transform duration-state-change ${
                 whyOpen ? "rotate-180" : "rotate-0"
               }`}
               aria-hidden="true"
             />
           </button>
+
+          {!whyOpen && <div className="hidden print-only-block">{whyContent}</div>}
 
           <AnimatePresence initial={false}>
             {whyOpen && (
@@ -587,22 +539,7 @@ export default function InsightsPage() {
                 transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
                 className="overflow-hidden"
               >
-                <div className="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-light-outline-variant/40 grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-                  {whyReasons.length > 0 ? (
-                    whyReasons.map((point) => (
-                      <div key={point.title} className="p-gutter-md rounded-xl bg-light-surface-container-low">
-                        <p className="font-title text-title-md text-forest-green">{point.title}</p>
-                        <p className="font-body text-body-md text-light-on-surface-variant mt-1">
-                          {point.desc}
-                        </p>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="font-body text-body-md text-light-on-surface-variant md:col-span-3">
-                      {t("insights.whyFallback")}
-                    </p>
-                  )}
-                </div>
+                {whyContent}
               </motion.div>
             )}
           </AnimatePresence>

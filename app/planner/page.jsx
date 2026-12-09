@@ -504,11 +504,11 @@ export default function PlannerPage() {
 
   return (
     <div className="flex flex-col">
-      {/* Dark Forest Green Hero Banner (switches to light surface in print mode) */}
-      <section className="bg-forest-green text-on-forest-green border-b border-dark-outline-variant/60 grain-overlay relative overflow-hidden print-light-surface">
+      {/* Dark Forest Green Hero Banner (switches to compact light surface in print mode) */}
+      <section className="bg-forest-green text-on-forest-green border-b border-dark-outline-variant/60 grain-overlay relative overflow-hidden print-light-surface print-hero-compact">
         <div className="gold-glow absolute -top-24 right-0 w-96 h-96 pointer-events-none no-print" />
 
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col gap-gutter-lg relative z-10">
+        <div className="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col gap-gutter-lg relative z-10 print-hero-compact">
           <SurfaceReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
             <div className="flex flex-col gap-gutter-sm min-w-0">
               <div className="flex flex-wrap items-center gap-gutter-sm">
@@ -592,15 +592,15 @@ export default function PlannerPage() {
       </section>
 
       {/* Main 12-Col Bento Content Grid */}
-      <section className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <section className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start print-section-compact">
         {/* LEFT COLUMN: Editable Prefilled Farm & Cost Inputs Card (5 cols) */}
-        <Card variant="elevated" className="lg:col-span-5 flex flex-col gap-gutter-lg min-w-0">
+        <Card variant="elevated" className="lg:col-span-5 flex flex-col gap-gutter-lg min-w-0 print-allow-break print-compact-card">
           <header className="flex flex-wrap items-start justify-between gap-gutter-sm border-b border-light-outline-variant/40 pb-gutter-md">
             <div className="min-w-0">
               <h2 className="font-headline text-headline-md text-forest-green">
                 {t("planner.inputsTitle")}
               </h2>
-              <p className="font-body text-body-md text-light-on-surface-variant mt-1">
+              <p className="font-body text-body-md text-light-on-surface-variant mt-1 no-print">
                 {t("planner.inputsSubtitle")}
               </p>
             </div>
@@ -624,7 +624,7 @@ export default function PlannerPage() {
               options={cropSelectOptions}
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md print-cols-2">
               <SelectField
                 id="planner-state"
                 label={t("planner.stateLabel")}
@@ -642,7 +642,7 @@ export default function PlannerPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md print-cols-2">
               <InputField
                 id="planner-acres"
                 type="number"
@@ -691,7 +691,7 @@ export default function PlannerPage() {
             <h3 className="font-title text-title-md text-forest-green">
               {t("planner.costsHeading")}
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm print-cols-4">
               {COST_FIELD_KEYS.map((item) => (
                 <InputField
                   key={item.key}
@@ -714,7 +714,7 @@ export default function PlannerPage() {
               {t("planner.storageHeading")}
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md print-cols-2">
               <InputField
                 id="planner-storage"
                 type="number"
@@ -745,7 +745,7 @@ export default function PlannerPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md print-cols-2">
               <div className="flex flex-col gap-1">
                 <InputField
                   id="planner-msp"
@@ -839,11 +839,11 @@ export default function PlannerPage() {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md print-cols-2">
               {/* Featured KPI 1: Best Net Profit */}
               <Card
                 variant="featured"
-                className="justify-between gap-gutter-sm print-light-surface"
+                className="justify-between gap-gutter-sm print-light-surface print-compact-card"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-label text-label-sm text-dark-on-surface-variant">
@@ -877,7 +877,7 @@ export default function PlannerPage() {
               </Card>
 
               {/* KPI 2: Total Revenue */}
-              <Card variant="elevated" className="justify-between gap-gutter-sm">
+              <Card variant="elevated" className="justify-between gap-gutter-sm print-compact-card">
                 <span className="font-label text-label-sm text-light-on-surface-variant">
                   {t("planner.kpiRevenue")}
                 </span>
@@ -896,7 +896,7 @@ export default function PlannerPage() {
               </Card>
 
               {/* KPI 3: Total Cultivation Cost */}
-              <Card variant="elevated" className="justify-between gap-gutter-sm">
+              <Card variant="elevated" className="justify-between gap-gutter-sm print-compact-card">
                 <span className="font-label text-label-sm text-light-on-surface-variant">
                   {t("planner.kpiCost")}
                 </span>
@@ -912,7 +912,7 @@ export default function PlannerPage() {
               </Card>
 
               {/* KPI 4: Break-Even Price */}
-              <Card variant="elevated" className="justify-between gap-gutter-sm">
+              <Card variant="elevated" className="justify-between gap-gutter-sm print-compact-card">
                 <span className="font-label text-label-sm text-light-on-surface-variant">
                   {t("planner.kpiBreakEven")}
                 </span>
@@ -936,8 +936,9 @@ export default function PlannerPage() {
             initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
+            className="print-reveal"
           >
-            <Card variant="elevated" className="border-l-4 border-l-harvest-gold gap-gutter-sm">
+            <Card variant="elevated" className="border-l-4 border-l-harvest-gold gap-gutter-sm print-compact-card">
               <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
                 <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-light-secondary">
                   <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -1059,7 +1060,7 @@ export default function PlannerPage() {
           </Card>
 
           {/* Scenario Comparison Bar Chart (Recharts) */}
-          <Card variant="elevated" className="gap-gutter-md">
+          <Card variant="elevated" className="gap-gutter-md print-compact-card">
             <header className="flex flex-col gap-1">
               <h3 className="font-headline text-headline-md text-forest-green">
                 {t("planner.barChartTitle")}
@@ -1103,7 +1104,7 @@ export default function PlannerPage() {
                 </p>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch print-cols-2">
                 {planResults.scenarios.map((sc) => {
                   const title = getScenarioTitle(sc, t, formatMonth);
                   const subText =
@@ -1123,7 +1124,7 @@ export default function PlannerPage() {
                     <Card
                       key={sc.id}
                       variant="interactive"
-                      className={`justify-between gap-gutter-sm ${
+                      className={`justify-between gap-gutter-sm print-compact-card ${
                         sc.isBest
                           ? "border-harvest-gold ring-2 ring-harvest-gold/30"
                           : ""
@@ -1221,7 +1222,7 @@ export default function PlannerPage() {
           </div>
 
           {/* Cost Breakdown Donut Chart */}
-          <Card variant="elevated" className="gap-gutter-md">
+          <Card variant="elevated" className="gap-gutter-md print-compact-card">
             <header className="flex flex-col gap-1">
               <h3 className="font-headline text-headline-md text-forest-green">
                 {t("planner.donutTitle")}
@@ -1241,7 +1242,7 @@ export default function PlannerPage() {
           </Card>
 
           {/* Last 3 Saved Plans History */}
-          <Card variant="elevated" className="gap-gutter-md">
+          <Card variant="elevated" className="gap-gutter-md print-allow-break print-compact-card">
             <header className="flex items-center justify-between gap-gutter-sm">
               <div className="min-w-0">
                 <h3 className="font-headline text-headline-md text-forest-green">

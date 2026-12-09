@@ -152,7 +152,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-forest-green/95 backdrop-blur-md border-b border-dark-outline-variant/60">
+    <header className="no-print sticky top-0 z-40 bg-forest-green/95 backdrop-blur-md border-b border-dark-outline-variant/60">
       <div className="max-w-7xl mx-auto px-2.5 sm:px-gutter-md md:px-page-margin py-2.5 md:py-gutter-md flex flex-nowrap items-center justify-between gap-1.5 sm:gap-2 md:gap-gutter-md">
         <Link
           href="/"

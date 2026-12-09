@@ -53,7 +53,7 @@ export function SurfaceReveal({ children, className, delay = 0, y = 14 }) {
       initial={{ opacity: 0, y }}
       animate={introReady && isInView ? { opacity: 1, y: 0 } : { opacity: 0, y }}
       transition={{ ...SURFACE_TRANSITION, delay }}
-      className={className}
+      className={cn("print-reveal", className)}
     >
       {children}
     </motion.div>
@@ -80,7 +80,7 @@ export function StaggerGrid({ children, className }) {
           },
         },
       }}
-      className={cn(className)}
+      className={cn("print-reveal", className)}
     >
       {children}
     </motion.div>
@@ -104,7 +104,7 @@ export function StaggerItem({ children, className }) {
           transition: SURFACE_TRANSITION,
         },
       }}
-      className={className}
+      className={cn("print-reveal", className)}
     >
       {children}
     </motion.div>
