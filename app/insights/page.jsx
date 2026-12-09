@@ -204,7 +204,6 @@ export default function InsightsPage() {
             };
             setFarm(restoredFarm);
             setHasSavedFarm(true);
-            await loadInsights(restoredFarm, lang);
             return;
           }
         }
