@@ -15,12 +15,18 @@ import {
   ShieldCheck,
   Sprout,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { InputField } from "@/components/ui/input";
 import { SurfaceReveal } from "@/components/ui/motion-primitives";
 import { HarvestIllustration } from "@/components/cards/HarvestIllustration";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "@/components/LanguageProvider";
+
+const OAUTH_ERROR_KEY_MAP = {
+  google_failed: "errors.googleAuthFailed",
+  blocked: "errors.apiAccountBlocked",
+  state_mismatch: "errors.googleStateMismatch",
+};
 
 export default function AuthPage() {
   const router = useRouter();
@@ -29,7 +35,9 @@ export default function AuthPage() {
 
   const [mode, setMode] = useState("login");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [oauthErrorCode, setOauthErrorCode] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
 
   // Login form fields
@@ -44,8 +52,14 @@ export default function AuthPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("tab") === "signup") {
-      const id = requestAnimationFrame(() => setMode("signup"));
+    const tabParam = params.get("tab");
+    const errParam = params.get("error")?.trim() || "";
+
+    if (tabParam === "signup" || errParam) {
+      const id = requestAnimationFrame(() => {
+        if (tabParam === "signup") setMode("signup");
+        if (errParam) setOauthErrorCode(errParam);
+      });
       return () => cancelAnimationFrame(id);
     }
   }, []);
@@ -53,13 +67,30 @@ export default function AuthPage() {
   const switchMode = (nextMode) => {
     setMode(nextMode);
     setErrorMessage("");
+    setOauthErrorCode("");
     setInfoMessage("");
   };
+
+  const handleGoogleAnchorClick = (event) => {
+    if (isSubmitting || isGoogleLoading) {
+      event.preventDefault();
+      return;
+    }
+    setIsGoogleLoading(true);
+    setErrorMessage("");
+    setOauthErrorCode("");
+    setInfoMessage("");
+  };
+
+  const oauthErrorMessage = oauthErrorCode
+    ? t(OAUTH_ERROR_KEY_MAP[oauthErrorCode] || "errors.googleAuthFailed")
+    : "";
 
   // Handle Login submission via POST /api/auth/login
   const handleLoginSubmit = async (event) => {
     event.preventDefault();
     setErrorMessage("");
+    setOauthErrorCode("");
     setInfoMessage("");
 
     if (!loginEmail.trim() || !loginPassword) {
@@ -103,6 +134,7 @@ export default function AuthPage() {
   const handleSignupSubmit = async (event) => {
     event.preventDefault();
     setErrorMessage("");
+    setOauthErrorCode("");
     setInfoMessage("");
 
     if (!signupName.trim()) {
@@ -436,6 +468,16 @@ export default function AuthPage() {
             </form>
           )}
 
+          {oauthErrorMessage && (
+            <div
+              role="alert"
+              className="rounded-xl bg-light-error-container text-light-on-error-container px-gutter-md py-3 font-body text-body-md flex items-center gap-gutter-sm"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{oauthErrorMessage}</span>
+            </div>
+          )}
+
           {infoMessage && (
             <div
               role="status"
@@ -445,7 +487,7 @@ export default function AuthPage() {
             </div>
           )}
 
-          {/* Divider + Google-style Secondary Button */}
+          {/* Divider + Google OAuth Button */}
           <div className="flex items-center gap-gutter-sm">
             <span className="flex-1 h-px bg-light-outline-variant/60" />
             <span className="font-label text-label-sm text-light-on-surface-variant text-center">
@@ -454,33 +496,44 @@ export default function AuthPage() {
             <span className="flex-1 h-px bg-light-outline-variant/60" />
           </div>
 
-          <Button
-            type="button"
-            variant="creamOutline"
-            size="pill"
-            className="w-full"
-            onClick={() => setInfoMessage(t("auth.googleNotConfigured"))}
+          <a
+            href="/api/auth/google"
+            onClick={handleGoogleAnchorClick}
+            aria-disabled={isSubmitting || isGoogleLoading}
+            aria-busy={isGoogleLoading}
+            className={`${buttonVariants({ variant: "creamOutline", size: "pill" })} w-full border ${
+              isSubmitting || isGoogleLoading ? "pointer-events-none opacity-60" : ""
+            }`}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="#4285F4"
-                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
-              />
-            </svg>
-            <span>{t("auth.continueWithGoogle")}</span>
-          </Button>
+            {isGoogleLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span>{t("auth.redirectingGoogle")}</span>
+              </>
+            ) : (
+              <>
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#4285F4"
+                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+                  />
+                </svg>
+                <span>{t("auth.continueWithGoogle")}</span>
+              </>
+            )}
+          </a>
 
           <p className="font-label text-label-sm text-light-on-surface-variant text-center pt-gutter-xs">
             {t("auth.legalPrefix")}

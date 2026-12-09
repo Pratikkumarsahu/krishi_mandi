@@ -8,13 +8,61 @@ import { ArrowLeft, LogOut, Menu, Sprout, User, X } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "@/components/LanguageProvider";
 
+const PROTECTED_PREFIXES = ["/dashboard", "/trends", "/insights", "/planner"];
+
 const NAV_LINKS = [
-  { href: "/overview", key: "navbar.liveMandis" },
-  { href: "/dashboard", key: "navbar.dashboard" },
-  { href: "/trends", key: "navbar.trends" },
-  { href: "/insights", key: "navbar.insights" },
-  { href: "/planner", key: "navbar.planner" },
+  { href: "/overview", key: "navbar.liveMandis", prefetch: true },
+  { href: "/dashboard", key: "navbar.dashboard", prefetch: false },
+  { href: "/trends", key: "navbar.trends", prefetch: false },
+  { href: "/insights", key: "navbar.insights", prefetch: false },
+  { href: "/planner", key: "navbar.planner", prefetch: false },
 ];
+
+/**
+ * Compute up to 2 uppercase initials from a user's full name.
+ */
+function getUserInitials(name) {
+  const parts = String(name || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  }
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  return "K";
+}
+
+/**
+ * Circular user avatar photo with clean initials fallback if no avatar URL or load error.
+ */
+function UserAvatar({ name, avatar, sizeClass = "w-6 h-6 text-[11px]" }) {
+  const [imgError, setImgError] = useState(false);
+
+  if (avatar && !imgError) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={avatar}
+        alt={name || "User avatar"}
+        referrerPolicy="no-referrer"
+        onError={() => setImgError(true)}
+        className={`${sizeClass} rounded-full object-cover border border-harvest-gold/50 shrink-0`}
+      />
+    );
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`${sizeClass} rounded-full bg-harvest-gold text-on-harvest-gold font-label font-bold inline-flex items-center justify-center shrink-0`}
+    >
+      {getUserInitials(name)}
+    </span>
+  );
+}
 
 export function Navbar() {
   const pathname = usePathname();
@@ -25,13 +73,31 @@ export function Navbar() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const isAuthPage = pathname === "/auth" || pathname.startsWith("/auth/");
+  const isProtectedPage = PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+
+  const handleInvalidSession = useCallback(
+    (cleared) => {
+      setUser(null);
+      if (isProtectedPage) {
+        router.replace("/auth");
+        router.refresh();
+      } else if (cleared) {
+        // Evict any prefetched /auth -> /dashboard redirect once stale cookie is cleared
+        router.refresh();
+      }
+    },
+    [isProtectedPage, router]
+  );
 
   // Fetch the current authenticated user from GET /api/auth/me
   const loadCurrentUser = useCallback(async () => {
     try {
       const response = await fetch("/api/auth/me", { cache: "no-store" });
       if (!response.ok) {
-        setUser(null);
+        const data = await response.json().catch(() => ({}));
+        handleInvalidSession(Boolean(data?.cleared));
         return;
       }
       const data = await response.json();
@@ -39,7 +105,7 @@ export function Navbar() {
     } catch {
       setUser(null);
     }
-  }, []);
+  }, [handleInvalidSession]);
 
   // Refresh session state on route change or auth state events
   useEffect(() => {
@@ -49,7 +115,10 @@ export function Navbar() {
         const response = await fetch("/api/auth/me", { cache: "no-store" });
         if (!active) return;
         if (!response.ok) {
-          setUser(null);
+          const data = await response.json().catch(() => ({}));
+          if (active) {
+            handleInvalidSession(Boolean(data?.cleared));
+          }
           return;
         }
         const data = await response.json();
@@ -65,7 +134,7 @@ export function Navbar() {
       active = false;
       window.removeEventListener("krishi-auth-changed", loadCurrentUser);
     };
-  }, [pathname, loadCurrentUser]);
+  }, [pathname, loadCurrentUser, handleInvalidSession]);
 
   // Sign out via POST /api/auth/logout
   const handleLogout = async () => {
@@ -113,6 +182,7 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch={link.prefetch}
                 className={`font-label text-label-lg pb-1 whitespace-nowrap transition-colors duration-state-change ease-state-change ${
                   isActive
                     ? "text-harvest-gold border-b-2 border-harvest-gold"
@@ -131,9 +201,9 @@ export function Navbar() {
 
           {user ? (
             <div className="flex items-center gap-gutter-sm">
-              <span className="hidden xl:inline-flex items-center gap-gutter-xs px-3.5 py-2 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant font-label text-label-lg">
-                <User className="w-4 h-4 text-harvest-gold shrink-0" aria-hidden="true" />
-                <span className="max-w-36 truncate">{user.name}</span>
+              <span className="hidden sm:inline-flex items-center gap-gutter-xs pl-2 pr-3.5 py-1.5 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant font-label text-label-lg">
+                <UserAvatar key={user.avatar || "initials"} name={user.name} avatar={user.avatar} />
+                <span className="max-w-28 xl:max-w-36 truncate">{user.name}</span>
               </span>
               <button
                 type="button"
@@ -148,14 +218,15 @@ export function Navbar() {
           ) : isAuthPage ? (
             <Link
               href="/overview"
-              className="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-2 sm:px-gutter-lg py-1 sm:py-2 rounded-full bg-forest-surface-glass text-on-forest-green border border-harvest-gold/40 font-label text-xs sm:text-label-lg whitespace-nowrap hover:border-harvest-gold transition-colors duration-state-change"
+              className="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-2 sm:px-gutter-lg py-1 sm:py-2 rounded-full bg-forest-surface-glass text-on-forest-green border border-harvest-gold/40 font-label text-[11px] sm:text-label-lg whitespace-nowrap hover:border-harvest-gold transition-colors duration-state-change"
             >
-              <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+              <ArrowLeft className="hidden sm:inline-block w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{t("navbar.backToMandis")}</span>
             </Link>
           ) : (
             <Link
               href="/auth"
+              prefetch={false}
               className="inline-flex items-center justify-center gap-1 sm:gap-gutter-xs px-2 sm:px-gutter-lg py-1 sm:py-2 rounded-full bg-harvest-gold text-on-harvest-gold font-label text-xs sm:text-label-lg whitespace-nowrap shadow-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5"
             >
               <User className="w-3 h-3 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
@@ -194,7 +265,11 @@ export function Navbar() {
             >
               {user && (
                 <div className="px-gutter-md py-2 rounded-lg bg-forest-surface-glass/60 text-harvest-gold font-label text-label-sm flex items-center gap-gutter-xs">
-                  <User className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <UserAvatar
+                    key={user.avatar || "initials-mobile"}
+                    name={user.name}
+                    avatar={user.avatar}
+                  />
                   <span>{t("navbar.signedInAs", { name: user.name })}</span>
                 </div>
               )}
@@ -204,6 +279,7 @@ export function Navbar() {
                   <Link
                     key={link.href}
                     href={link.href}
+                    prefetch={link.prefetch}
                     onClick={() => setMobileOpen(false)}
                     className={`px-gutter-md py-2 rounded-lg font-label text-label-lg transition-colors duration-state-change ${
                       isActive

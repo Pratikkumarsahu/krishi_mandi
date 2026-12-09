@@ -122,7 +122,7 @@ export default function LandingPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
-              <Link href="/auth" className={buttonVariants({ variant: "harvest", size: "pill" })}>
+              <Link href="/auth" prefetch={false} className={buttonVariants({ variant: "harvest", size: "pill" })}>
                 <span>{t("landing.getStarted")}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
@@ -387,6 +387,7 @@ export default function LandingPage() {
 
                   <Link
                     href="/planner"
+                    prefetch={false}
                     className={buttonVariants({ variant: "harvest", size: "pill" })}
                   >
                     <span>{t("landing.f5Cta")}</span>
@@ -491,7 +492,7 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="relative z-10 flex flex-wrap items-center gap-gutter-md shrink-0">
-              <Link href="/auth" className={buttonVariants({ variant: "harvest", size: "pill" })}>
+              <Link href="/auth" prefetch={false} className={buttonVariants({ variant: "harvest", size: "pill" })}>
                 <span>{t("landing.ctaBtn")}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>

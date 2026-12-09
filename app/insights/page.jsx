@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
@@ -28,6 +29,7 @@ function formatSignedPercent(val) {
 }
 
 export default function InsightsPage() {
+  const router = useRouter();
   const { farm, setFarm, hasSavedFarm, setHasSavedFarm } = useFarm();
   const {
     lang,
@@ -95,6 +97,12 @@ export default function InsightsPage() {
 
       if (requestId !== insightsReqIdRef.current) return;
 
+      if (cropsRes.status === 401 || sellingRes.status === 401) {
+        router.replace("/auth");
+        router.refresh();
+        return;
+      }
+
       if (!cropsRes.ok || !sellingRes.ok) {
         setErrorKey("errors.insightsLoadFailed");
         return;
@@ -111,7 +119,9 @@ export default function InsightsPage() {
         setIsLoading(false);
       }
     }
-  }, []);
+    },
+    [router]
+  );
 
   // Resolve farm details from FarmContext or MongoDB saved searches on mount & language switches
   useEffect(() => {
@@ -126,6 +136,12 @@ export default function InsightsPage() {
       try {
         const res = await fetch("/api/searches", { cache: "no-store" });
         if (!active) return;
+
+        if (res.status === 401) {
+          router.replace("/auth");
+          router.refresh();
+          return;
+        }
 
         if (res.ok) {
           const data = await res.json();
@@ -161,7 +177,7 @@ export default function InsightsPage() {
     return () => {
       active = false;
     };
-  }, [hasSavedFarm, farm, lang, setFarm, setHasSavedFarm, loadInsights]);
+  }, [hasSavedFarm, farm, lang, setFarm, setHasSavedFarm, loadInsights, router]);
 
   // Save current insights report with the user's farm search in MongoDB (English IDs)
   const handleSaveReport = async () => {
@@ -232,7 +248,11 @@ export default function InsightsPage() {
           <p className="font-body text-body-md text-light-on-surface-variant max-w-md">
             {t("insights.setupDesc")}
           </p>
-          <Link href="/dashboard" className={buttonVariants({ variant: "harvest", size: "pill" })}>
+          <Link
+            href="/dashboard"
+            prefetch={false}
+            className={buttonVariants({ variant: "harvest", size: "pill" })}
+          >
             <span>{t("insights.goToDashboard")}</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>

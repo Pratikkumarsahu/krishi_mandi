@@ -41,6 +41,7 @@ export function Footer() {
             <Link
               key={link.href}
               href={link.href}
+              prefetch={false}
               className="hover:text-harvest-gold transition-colors duration-state-change ease-state-change"
             >
               {t(link.key)}

@@ -29,7 +29,6 @@ async function readTokenSession(token) {
  * Next.js 16 Proxy convention (replaces deprecated `middleware.js`).
  * - Verifies session token and reads user role from payload.
  * - Protects /dashboard, /trends, /insights, /planner (redirects unauthenticated requests to /auth).
- * - Redirects already logged-in users away from /auth to /dashboard.
  */
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
@@ -40,7 +39,6 @@ export async function proxy(request) {
   const isProtectedRoute = PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
-  const isAuthRoute = pathname === "/auth" || pathname.startsWith("/auth/");
 
   // 1. Block unauthenticated access to protected routes
   if (isProtectedRoute && !isAuthenticated) {
@@ -52,12 +50,7 @@ export async function proxy(request) {
     return response;
   }
 
-  // 2. Redirect logged-in users away from /auth to /dashboard
-  if (isAuthRoute && isAuthenticated) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
-
-  // 3. Forward verified role metadata cleanly to downstream Server Components / routes
+  // 2. Forward verified role metadata cleanly to downstream Server Components / routes
   const requestHeaders = new Headers(request.headers);
   if (isAuthenticated && session.role) {
     requestHeaders.set("x-user-role", session.role);
@@ -78,6 +71,5 @@ export const config = {
     "/trends/:path*",
     "/insights/:path*",
     "/planner/:path*",
-    "/auth/:path*",
   ],
 };
