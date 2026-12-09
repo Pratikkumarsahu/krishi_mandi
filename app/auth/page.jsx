@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
@@ -42,6 +42,14 @@ export default function AuthPage() {
   const [signupPassword, setSignupPassword] = useState("");
   const [signupConfirm, setSignupConfirm] = useState("");
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("tab") === "signup") {
+      const id = requestAnimationFrame(() => setMode("signup"));
+      return () => cancelAnimationFrame(id);
+    }
+  }, []);
+
   const switchMode = (nextMode) => {
     setMode(nextMode);
     setErrorMessage("");
@@ -72,6 +80,10 @@ export default function AuthPage() {
 
       const data = await response.json();
       if (!response.ok) {
+        if (response.status === 403 && data?.needsVerification && data?.email) {
+          router.push(`/verify-email?email=${encodeURIComponent(data.email)}`);
+          return;
+        }
         setErrorMessage(tApiError(data?.error, "errors.authLoginFailed"));
         return;
       }
@@ -131,7 +143,13 @@ export default function AuthPage() {
         return;
       }
 
-      // Notify Navbar and navigate to the protected dashboard
+      if (data?.needsVerification) {
+        const nextEmail = data.email || signupEmail.trim().toLowerCase();
+        router.push(`/verify-email?email=${encodeURIComponent(nextEmail)}`);
+        return;
+      }
+
+      // Fallback in case verification flag was skipped
       window.dispatchEvent(new Event("krishi-auth-changed"));
       router.push("/dashboard");
       router.refresh();

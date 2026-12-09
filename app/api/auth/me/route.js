@@ -28,11 +28,11 @@ export async function GET() {
     await connectDB();
     const user = await User.findById(decoded.userId).select("-passwordHash");
 
-    if (!user) {
+    if (!user || user.isBlocked) {
       return NextResponse.json({ error: "User not found." }, { status: 401 });
     }
 
-    // 4. Return safe user fields
+    // 4. Return safe user fields (includes role & emailVerified via formatSafeUser)
     return NextResponse.json({ user: formatSafeUser(user) }, { status: 200 });
   } catch (error) {
     console.error("Auth me error:", error);

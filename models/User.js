@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 /**
- * User model: stores registered farmers' credentials and profile basics.
+ * User model: stores registered farmers' credentials, verification state, role, and login metadata.
  */
 const UserSchema = new mongoose.Schema({
   name: {
@@ -18,7 +18,42 @@ const UserSchema = new mongoose.Schema({
   },
   passwordHash: {
     type: String,
-    required: true,
+    required: false,
+    default: null,
+  },
+  avatar: {
+    type: String,
+    default: null,
+  },
+  emailVerified: {
+    type: Boolean,
+    default: false,
+  },
+  authProvider: {
+    type: String,
+    enum: ["credentials", "google"],
+    default: "credentials",
+  },
+  googleLinked: {
+    type: Boolean,
+    default: false,
+  },
+  role: {
+    type: String,
+    enum: ["farmer", "admin"],
+    default: "farmer",
+  },
+  isBlocked: {
+    type: Boolean,
+    default: false,
+  },
+  lastLoginAt: {
+    type: Date,
+    default: null,
+  },
+  loginCount: {
+    type: Number,
+    default: 0,
   },
   createdAt: {
     type: Date,

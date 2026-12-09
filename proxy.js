@@ -5,30 +5,37 @@ const AUTH_COOKIE_NAME = "krishi_mandi_token";
 const PROTECTED_PREFIXES = ["/dashboard", "/trends", "/insights", "/planner"];
 
 /**
- * Verify a JWT string using `jose` (works in both Edge and Node.js runtimes).
+ * Verify a JWT string using `jose` and return `{ valid, role, userId }`
+ * (works in both Edge and Node.js runtimes).
  */
-async function hasValidToken(token) {
+async function readTokenSession(token) {
   const secret = process.env.JWT_SECRET;
-  if (!token || !secret) return false;
+  if (!token || !secret) return { valid: false, role: null, userId: null };
 
   try {
     const encodedSecret = new TextEncoder().encode(secret);
-    await jwtVerify(token, encodedSecret);
-    return true;
+    const { payload } = await jwtVerify(token, encodedSecret);
+    return {
+      valid: true,
+      role: typeof payload?.role === "string" ? payload.role : "farmer",
+      userId: typeof payload?.userId === "string" ? payload.userId : null,
+    };
   } catch {
-    return false;
+    return { valid: false, role: null, userId: null };
   }
 }
 
 /**
  * Next.js 16 Proxy convention (replaces deprecated `middleware.js`).
- * - Protects /dashboard, /trends, /insights (redirects unauthenticated requests to /auth).
+ * - Verifies session token and reads user role from payload.
+ * - Protects /dashboard, /trends, /insights, /planner (redirects unauthenticated requests to /auth).
  * - Redirects already logged-in users away from /auth to /dashboard.
  */
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
-  const isAuthenticated = await hasValidToken(token);
+  const session = await readTokenSession(token);
+  const isAuthenticated = session.valid;
 
   const isProtectedRoute = PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
@@ -40,7 +47,6 @@ export async function proxy(request) {
     const authUrl = new URL("/auth", request.url);
     const response = NextResponse.redirect(authUrl);
     if (token) {
-      // Clear stale/invalid cookie so client state stays clean
       response.cookies.delete(AUTH_COOKIE_NAME);
     }
     return response;
@@ -51,7 +57,19 @@ export async function proxy(request) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
-  return NextResponse.next();
+  // 3. Forward verified role metadata cleanly to downstream Server Components / routes
+  const requestHeaders = new Headers(request.headers);
+  if (isAuthenticated && session.role) {
+    requestHeaders.set("x-user-role", session.role);
+  } else {
+    requestHeaders.delete("x-user-role");
+  }
+
+  return NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
 }
 
 export const config = {
